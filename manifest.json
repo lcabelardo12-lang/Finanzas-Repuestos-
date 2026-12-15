@@ -1,7 +1,7 @@
 {
-  "name": "DUAVA Repuestos",
-  "short_name": "DUAVA Repuestos",
-  "description": "Finanzas, Stock y Lotes",
+  "name": "Finanzas Repuestos",
+  "short_name": "Finanzas R",
+  "description": "Control de Stock, Lotes y Efectivo",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F0F2F5",
