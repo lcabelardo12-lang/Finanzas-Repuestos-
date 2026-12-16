@@ -1,4 +1,4 @@
-var CACHE='fin-v3';
+var CACHE='fin-v4';
 var ASSETS=['./','./index.html','./manifest.json','./logo.jpg'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS)}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==CACHE}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
