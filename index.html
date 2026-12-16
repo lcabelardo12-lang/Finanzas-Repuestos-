@@ -782,22 +782,39 @@ function saveGasto(){
 function openProdForm(idProd){
   var p=null;
   if(idProd)p=(D.productos||[]).find(function(x){return String(x.ID_Producto)===String(idProd)});
-  var h='<div class="fg"><label>Nombre</label><input type="text" id="pfNombre" value="'+esc(p?p.Nombre:'')+'"></div>';
-  h+='<div class="fg"><label>Código Referencia</label><input type="text" id="pfCodigo" value="'+esc(p?p.Codigo_Referencia:'')+'"></div>';
-  h+='<div class="fg"><label>Marca</label><input type="text" id="pfMarca" value="'+esc(p?p.Marca_Vehiculo:'')+'"></div>';
-  h+='<div class="fg"><label>Tipo</label><select id="pfTipo"><option>Moto</option><option>Auto</option><option>Universal</option></select></div>';
-  h+='<div class="fg"><label>Modelo</label><input type="text" id="pfModelo" value="'+esc(p?p.Modelo_Compatible:'')+'"></div>';
-  h+='<div class="fg"><label>Categoría</label><select id="pfCat"><option>Motor</option><option>Eléctrico</option><option>Frenos</option><option>Transmisión</option><option>Carrocería</option><option>Filtros</option></select></div>';
-  h+='<div class="fg"><label>Precio Venta (USD)</label><input type="number" id="pfPrecio" step="0.01" value="'+(p?parseFloat(p.Precio_Venta)||0:'')+'"></div>';
-  h+='<div class="fg"><label>URL Foto</label><input type="text" id="pfFoto" value="'+esc(p?p.URL_Foto:'')+'"></div>';
-  h+='<div class="fg"><label>Notas Técnicas</label><textarea id="pfNotas" rows="2">'+esc(p?p.Notas_Tecnicas:'')+'</textarea></div>';
+  var h='';
+  h+='<div class="fg"><label>2 · Código Referencia</label><input type="text" id="pfCodigo" value="'+esc(p?p.Codigo_Referencia:'')+'"></div>';
+  h+='<div class="fg"><label>3 · Nombre</label><input type="text" id="pfNombre" value="'+esc(p?p.Nombre:'')+'"></div>';
+  h+='<div class="fg"><label>4 · Marca</label><input type="text" id="pfMarca" value="'+esc(p?p.Marca_Vehiculo:'')+'"></div>';
+  h+='<div class="fg"><label>5 · Tipo Vehículo</label><select id="pfTipo"><option'+(p&&p.Tipo_Vehiculo==='Moto'?' selected':'')+'>Moto</option><option'+(p&&p.Tipo_Vehiculo==='Auto'?' selected':'')+'>Auto</option><option'+(p&&p.Tipo_Vehiculo==='Universal'?' selected':'')+'>Universal</option></select></div>';
+  h+='<div class="fg"><label>6 · Modelo Compatible</label><input type="text" id="pfModelo" value="'+esc(p?p.Modelo_Compatible:'')+'"></div>';
+  h+='<div class="fg"><label>7 · Categoría</label><select id="pfCat"><option'+(p&&p.Categoria==='Motor'?' selected':'')+'>Motor</option><option'+(p&&p.Categoria==='Eléctrico'?' selected':'')+'>Eléctrico</option><option'+(p&&p.Categoria==='Frenos'?' selected':'')+'>Frenos</option><option'+(p&&p.Categoria==='Transmisión'?' selected':'')+'>Transmisión</option><option'+(p&&p.Categoria==='Carrocería'?' selected':'')+'>Carrocería</option><option'+(p&&p.Categoria==='Filtros'?' selected':'')+'>Filtros</option></select></div>';
+  h+='<div class="fg"><label>8 · Precio Venta (USD)</label><input type="number" id="pfPrecio" step="0.01" value="'+(p?parseFloat(p.Precio_Venta)||0:'')+'"></div>';
+  h+='<div class="fg"><label>9 · Stock Disponible</label><input type="number" id="pfStock" value="'+(p?(parseInt(p.Stock_Disponible)||0):0)+'"></div>';
+  h+='<div class="fg"><label>10 · Estado</label><select id="pfEstado"><option'+(p&&p.Estado==='Activo'?' selected':'')+'>Activo</option><option'+(p&&p.Estado==='Oculto'?' selected':'')+'>Oculto</option></select></div>';
+  h+='<div class="fg"><label>11 · URL Foto</label><input type="text" id="pfFoto" value="'+esc(p?p.URL_Foto:'')+'"></div>';
+  h+='<div class="fg"><label>12 · Notas Técnicas</label><textarea id="pfNotas" rows="2">'+esc(p?p.Notas_Tecnicas:'')+'</textarea></div>';
+  h+='<div class="fg"><label>13 · Stock Encargos</label><input type="number" id="pfEncargos" value="'+(p?(parseInt(p.Stock_Encargos)||0):0)+'"></div>';
   h+='<button class="btn btn-p" onclick="saveProd(\''+(idProd?esc(idProd):'')+'\')">'+(idProd?'Actualizar':'Crear')+'</button>';
   openMo(idProd?'Editar Producto':'Nuevo Producto',h);
 }
 
 function saveProd(idProd){
-  api('saveProducto',{ID_Producto:idProd||'',Nombre:document.getElementById('pfNombre').value,Codigo_Referencia:document.getElementById('pfCodigo').value,Marca_Vehiculo:document.getElementById('pfMarca').value,Tipo_Vehiculo:document.getElementById('pfTipo').value,Modelo_Compatible:document.getElementById('pfModelo').value,Categoria:document.getElementById('pfCat').value,Precio_Venta:parseFloat(document.getElementById('pfPrecio').value)||0,URL_Foto:document.getElementById('pfFoto').value,Notas_Tecnicas:document.getElementById('pfNotas').value})
-  .then(function(r){if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false)});
+  api('saveProducto',{
+    ID_Producto:idProd||'',
+    Codigo_Referencia:document.getElementById('pfCodigo').value,
+    Nombre:document.getElementById('pfNombre').value,
+    Marca_Vehiculo:document.getElementById('pfMarca').value,
+    Tipo_Vehiculo:document.getElementById('pfTipo').value,
+    Modelo_Compatible:document.getElementById('pfModelo').value,
+    Categoria:document.getElementById('pfCat').value,
+    Precio_Venta:parseFloat(document.getElementById('pfPrecio').value)||0,
+    Stock_Disponible:parseInt(document.getElementById('pfStock').value)||0,
+    Estado:document.getElementById('pfEstado').value,
+    URL_Foto:document.getElementById('pfFoto').value,
+    Notas_Tecnicas:document.getElementById('pfNotas').value,
+    Stock_Encargos:parseInt(document.getElementById('pfEncargos').value)||0
+  }).then(function(r){if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false)});
 }
 
 // ═══ WHATSAPP ═══
