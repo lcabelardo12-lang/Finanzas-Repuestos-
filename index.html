@@ -161,7 +161,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <script>
-var GAS_URL='https://script.google.com/macros/s/AKfycbwEYXRnteFr_NF12L0GB3MHI00WK9qWI7lUBypVUkX7roAAnwJP_YsfUji5z8PI8XKO/exec';
+var GAS_URL='https://script.google.com/macros/s/AKfycbxo_zbEPzAxwlSddr97H76zN-QBNpX6T1sJE6eoD0CgcXrlv2q3hepzj1Zwv0bwNqIpEg/exec';
 var D={};
 var vFiltro='mes_actual';
 var vDesde='',vHasta='';
@@ -693,7 +693,9 @@ function saveEditLote(idLote){
 
 function marcarLlegada(id){
   if(!confirm('Marcar como Recibido? El stock se actualizara.'))return;
-  api('marcarLlegada',{ID:id}).then(function(r){if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false)});
+  api('marcarLlegada',{ID:id}).then(function(r){
+    if(r.ok){alert(r.msg);loadAll();closeMo()}else{alert('ERROR: '+r.msg)}
+  });
 }
 function delLote(id){
   if(!confirm('Eliminar lote y todos sus items?'))return;
