@@ -110,13 +110,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .ds-total .ds-l{font-size:.62rem;color:#64748B;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
 .lote-item{padding:12px 0;border-bottom:1px solid #F1F5F9}
 .lote-item:last-child{border:none}
-.lote-item .li-nombre{font-size:.92rem;font-weight:700;color:#111827;margin-bottom:4px}
-.lote-item .li-datos{font-size:.78rem;color:#4B5563;line-height:1.8}
-.lote-item .li-datos b{color:#111827}
+.li-nombre{font-size:.92rem;font-weight:700;color:#111827;margin-bottom:4px}
+.li-datos{font-size:.78rem;color:#4B5563;line-height:1.8}
+.li-datos b{color:#111827}
 .sec-divider{display:flex;align-items:center;gap:10px;margin:16px 0 10px}
 .sec-divider .sd-line{flex:1;height:2px;background:#E2E8F0;border-radius:1px}
 .sec-divider .sd-text{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
 .sd-text.tienda{color:#16A34A}.sd-text.encargo{color:#EA580C}
+.calc-box{background:#FFF7ED;border:1.5px solid #FFEDD5;border-radius:12px;padding:14px;font-size:.85rem;line-height:1.8}
 @media(min-width:768px){.kpi-g{grid-template-columns:repeat(4,1fr)}.view{max-width:900px;margin:0 auto}.qa-g{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -128,7 +129,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div class="login-s">Control de Stock, Lotes y Efectivo</div>
 <div class="login-c">
 <label>PIN de acceso</label>
-<input type="password" id="loginPin" maxlength="6" placeholder="••••">
+<input type="password" id="loginPin" maxlength="6" placeholder="----">
 <button class="login-btn" onclick="doLogin()">Ingresar</button>
 </div>
 </div>
@@ -137,7 +138,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div class="hdr">
 <div class="hdr-l">
 <div class="hdr-ico"><span>R</span></div>
-<div><h1>FINANZAS</h1><div class="sub">Stock · Lotes · Efectivo</div></div>
+<div><h1>FINANZAS</h1><div class="sub">Stock - Lotes - Efectivo</div></div>
 </div>
 <button class="btn-o" onclick="doLogout()">Salir</button>
 </div>
@@ -160,7 +161,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <script>
-var GAS_URL='https://script.google.com/macros/s/AKfycbxo_zbEPzAxwlSddr97H76zN-QBNpX6T1sJE6eoD0CgcXrlv2q3hepzj1Zwv0bwNqIpEg/exec';
+var GAS_URL='https://script.google.com/macros/s/AKfycbwEYXRnteFr_NF12L0GB3MHI00WK9qWI7lUBypVUkX7roAAnwJP_YsfUji5z8PI8XKO/exec';
 var D={};
 var vFiltro='mes_actual';
 var vDesde='',vHasta='';
@@ -169,6 +170,7 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function fmtP(v){return '$'+(parseFloat(v)||0).toFixed(2)}
 function fmtBs(v){return(parseFloat(v)||0).toFixed(2)+' Bs'}
 function fmtDate(s){if(!s)return'';s=String(s);if(s.indexOf('T')>=0)s=s.split('T')[0];var p=s.split('-');if(p.length===3)return p[2]+'/'+p[1]+'/'+p[0];return s}
+function fmtToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function toast(m,ok){var t=document.createElement('div');t.className='toast '+(ok?'ok':'er');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3000)}
 
 function api(action,data){
@@ -224,7 +226,7 @@ function loadAll(){
 
 function cfgVal(k){var c=D.config||[];for(var i=0;i<c.length;i++){if(c[i].Clave===k)return String(c[i].Valor)}return''}
 
-// ═══ HOME ═══
+// HOME
 function rHome(){
   var v=D.ventas||[],g=D.gastos||[],r=D.remesas||[],p=D.pedidos||[];
   var tV=0;v.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0});
@@ -236,47 +238,41 @@ function rHome(){
   prods.forEach(function(x){stkT+=parseInt(x.Stock_Disponible)||0;stkE+=parseInt(x.Stock_Encargos)||0});
 
   var h='<div class="kpi-g">';
-  h+='<div class="kpi r"><div class="ic">💰</div><div class="val">'+fmtP(saldo)+'</div><div class="lbl">Saldo en Cuba</div></div>';
-  h+='<div class="kpi o"><div class="ic">📈</div><div class="val">'+fmtP(tV)+'</div><div class="lbl">Total Vendido</div></div>';
-  h+='<div class="kpi g"><div class="ic">✨</div><div class="val">'+fmtP(tV-tGast)+'</div><div class="lbl">Bruto</div></div>';
-  h+='<div class="kpi b"><div class="ic">📦</div><div class="val">'+(stkT+stkE)+'</div><div class="lbl">Unidades</div></div>';
+  h+='<div class="kpi r"><div class="ic">-</div><div class="val">'+fmtP(saldo)+'</div><div class="lbl">Saldo Cuba</div></div>';
+  h+='<div class="kpi o"><div class="ic">-</div><div class="val">'+fmtP(tV)+'</div><div class="lbl">Total Vendido</div></div>';
+  h+='<div class="kpi g"><div class="ic">-</div><div class="val">'+fmtP(tV-tGast)+'</div><div class="lbl">Bruto</div></div>';
+  h+='<div class="kpi b"><div class="ic">-</div><div class="val">'+(stkT+stkE)+'</div><div class="lbl">Unidades</div></div>';
   h+='</div>';
-
   h+='<div class="dual-stk">';
-  h+='<div class="ds ds-tienda"><div class="ds-n">'+stkT+'</div><div class="ds-l">🏪 Tienda</div></div>';
-  h+='<div class="ds ds-encargo"><div class="ds-n">'+stkE+'</div><div class="ds-l">📋 Encargos</div></div>';
+  h+='<div class="ds ds-tienda"><div class="ds-n">'+stkT+'</div><div class="ds-l">Tienda</div></div>';
+  h+='<div class="ds ds-encargo"><div class="ds-n">'+stkE+'</div><div class="ds-l">Encargos</div></div>';
   h+='<div class="ds ds-total"><div class="ds-n">'+(stkT+stkE)+'</div><div class="ds-l">Total</div></div>';
   h+='</div>';
-
   h+='<div class="qa-g">';
-  h+='<button class="qa qa1" onclick="go(\'vPedidos\')"><svg viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>Pedido</button>';
-  h+='<button class="qa qa2" onclick="openRemesaForm()"><svg viewBox="0 0 24 24"><path d="M12 8v13m0-13V6a2 2 0 112 2h-2zm-7 4h14M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>Remesa</button>';
-  h+='<button class="qa qa3" onclick="go(\'vLotes\')"><svg viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Lotes</button>';
-  h+='<button class="qa qa4" onclick="go(\'vVentas\')"><svg viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>Ventas</button>';
+  h+='<button class="qa qa1" onclick="go(\'vPedidos\')">Pedido</button>';
+  h+='<button class="qa qa2" onclick="openRemesaForm()">Remesa</button>';
+  h+='<button class="qa qa3" onclick="go(\'vLotes\')">Lotes</button>';
+  h+='<button class="qa qa4" onclick="go(\'vVentas\')">Ventas</button>';
   h+='</div>';
-
-  h+='<div class="card"><div class="card-h"><h2>Últimos Pedidos</h2><span class="badge b-info">'+p.length+'</span></div>';
+  h+='<div class="card"><div class="card-h"><h2>Ultimos Pedidos</h2><span class="badge b-info">'+p.length+'</span></div>';
   var ult=p.slice(-5).reverse();
   if(!ult.length)h+='<div class="empty">No hay pedidos</div>';
   ult.forEach(function(x){
     var badge=x.Estado==='Entregado'?'b-ok':(x.Estado==='Enviado'?'b-info':'b-warn');
-    h+='<div class="item"><div class="info"><div class="nm">'+esc(x.Cliente)+'</div><div class="dt">'+fmtDate(x.Fecha)+' · '+fmtP(x.Total)+'</div></div>';
-    h+='<span class="badge '+badge+'">'+esc(x.Estado)+'</span></div>';
+    h+='<div class="item"><div class="info"><div class="nm">'+esc(x.Cliente)+'</div><div class="dt">'+fmtDate(x.Fecha)+' - '+fmtP(x.Total)+'</div></div><span class="badge '+badge+'">'+esc(x.Estado)+'</span></div>';
   });
   h+='</div>';
-
-  h+='<div class="card"><div class="card-h"><h2>Últimas Ventas</h2><span class="badge b-ok">'+v.length+'</span></div>';
+  h+='<div class="card"><div class="card-h"><h2>Ultimas Ventas</h2><span class="badge b-ok">'+v.length+'</span></div>';
   var uv=v.slice(-5).reverse();
   if(!uv.length)h+='<div class="empty">No hay ventas</div>';
   uv.forEach(function(x){
-    h+='<div class="item"><div class="info"><div class="nm">'+esc(x.Nombre_Producto)+'</div><div class="dt">'+fmtDate(x.Fecha)+' · '+x.Cantidad+'x · '+fmtP(x.Precio_Venta)+' c/u</div></div>';
-    h+='<div class="amt green">'+fmtP(x.Total_Venta)+'</div></div>';
+    h+='<div class="item"><div class="info"><div class="nm">'+esc(x.Nombre_Producto)+'</div><div class="dt">'+fmtDate(x.Fecha)+' - '+x.Cantidad+'x - '+fmtP(x.Precio_Venta)+' c/u</div></div><div class="amt green">'+fmtP(x.Total_Venta)+'</div></div>';
   });
   h+='</div>';
   document.getElementById('vHome').innerHTML=h;
 }
 
-// ═══ STOCK ═══
+// STOCK
 function rStock(){
   var prods=D.productos||[];
   var h='<div class="card"><div class="card-h"><h2>Stock</h2><span class="badge b-info">'+prods.length+' productos</span></div>';
@@ -293,8 +289,7 @@ function stkList(prods){
   prods.forEach(function(p,i){
     var t=parseInt(p.Stock_Disponible)||0,e=parseInt(p.Stock_Encargos)||0;
     h+='<div class="item" onclick="openProdDetail('+i+')" style="cursor:pointer;flex-direction:column;align-items:stretch">';
-    h+='<div style="display:flex;justify-content:space-between;align-items:center">';
-    h+='<div style="flex:1;min-width:0"><div class="nm">'+esc(p.Nombre)+'</div><div class="dt">'+esc(p.Marca_Vehiculo)+' · '+esc(p.Codigo_Referencia)+' · '+fmtP(p.Precio_Venta)+'</div></div></div>';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center"><div style="flex:1;min-width:0"><div class="nm">'+esc(p.Nombre)+'</div><div class="dt">'+esc(p.Marca_Vehiculo)+' - '+esc(p.Codigo_Referencia)+' - '+fmtP(p.Precio_Venta)+'</div></div></div>';
     h+='<div class="dual-stk" style="margin:8px 0 0">';
     h+='<div class="ds ds-tienda" style="padding:6px"><div class="ds-n" style="font-size:1rem">'+t+'</div><div class="ds-l">Tienda</div></div>';
     h+='<div class="ds ds-encargo" style="padding:6px"><div class="ds-n" style="font-size:1rem">'+e+'</div><div class="ds-l">Encargos</div></div>';
@@ -330,11 +325,11 @@ function openProdDetail(idx){
   h+='<div style="font-size:1.15rem;font-weight:800;color:#0F294A;text-align:center">'+esc(p.Nombre)+'</div>';
   h+='<div style="text-align:center;color:#94A3B8;font-size:.82rem;margin:4px 0 12px">'+esc(p.Codigo_Referencia)+'</div>';
   h+='<div class="dual-stk">';
-  h+='<div class="ds ds-tienda"><div class="ds-n">'+t+'</div><div class="ds-l">🏪 Tienda</div></div>';
-  h+='<div class="ds ds-encargo"><div class="ds-n">'+e+'</div><div class="ds-l">📋 Encargos</div></div>';
+  h+='<div class="ds ds-tienda"><div class="ds-n">'+t+'</div><div class="ds-l">Tienda</div></div>';
+  h+='<div class="ds ds-encargo"><div class="ds-n">'+e+'</div><div class="ds-l">Encargos</div></div>';
   h+='<div class="ds ds-total"><div class="ds-n">'+(t+e)+'</div><div class="ds-l">Total</div></div></div>';
   h+='<div style="font-size:.85rem;line-height:2;margin-top:12px;color:#374151">';
-  h+='<b>Marca:</b> '+esc(p.Marca_Vehiculo)+'<br><b>Modelo:</b> '+esc(p.Modelo_Compatible)+'<br><b>Tipo:</b> '+esc(p.Tipo_Vehiculo)+'<br><b>Categoría:</b> '+esc(p.Categoria)+'</div>';
+  h+='<b>Marca:</b> '+esc(p.Marca_Vehiculo)+'<br><b>Modelo:</b> '+esc(p.Modelo_Compatible)+'<br><b>Tipo:</b> '+esc(p.Tipo_Vehiculo)+'<br><b>Categoria:</b> '+esc(p.Categoria)+'</div>';
   if(p.Notas_Tecnicas)h+='<div style="margin-top:12px;padding:12px;background:#F8FAFC;border-radius:10px;font-size:.82rem;color:#4B5563;line-height:1.6">'+esc(p.Notas_Tecnicas)+'</div>';
   h+='<div style="font-size:1.8rem;font-weight:800;color:#FF6B00;text-align:center;margin:16px 0">'+fmtP(p.Precio_Venta)+'</div>';
   h+='<button class="btn btn-s" onclick="openProdForm(\''+esc(p.ID_Producto)+'\')">Editar</button>';
@@ -342,7 +337,7 @@ function openProdDetail(idx){
   openMo('Detalle',h);
 }
 
-// ═══ PEDIDOS ═══
+// PEDIDOS
 function rPedidos(){
   var p=D.pedidos||[],dp=D.detallePedido||[];
   var h='<div class="card"><div class="card-h"><h2>Pedidos</h2><span class="badge b-info">'+p.length+'</span></div>';
@@ -353,7 +348,7 @@ function rPedidos(){
   h+='<button class="fp" onclick="fPed(\'Entregado\',this)">Entregado</button></div>';
   h+='<div id="pedList">'+pedList(p,dp,'todos')+'</div></div>';
   h+='<button class="btn btn-p" onclick="openPedForm()">+ Nuevo Pedido</button>';
-  h+='<button class="btn btn-w" onclick="openVentaDirecta()" style="margin-top:8px">+ Venta Directa</button>';
+  h+='<button class="btn btn-s" onclick="go(\'vVentas\')" style="margin-top:8px">Ir a Ventas</button>';
   document.getElementById('vPedidos').innerHTML=h;
 }
 
@@ -366,21 +361,21 @@ function pedList(pedidos,det,filtro){
     var items=det.filter(function(d){return String(d.ID_Pedido)===String(p.ID_Pedido)});
     var badge=p.Estado==='Entregado'?'b-ok':(p.Estado==='Enviado'?'b-info':'b-warn');
     h+='<div class="card" style="margin:0 0 10px"><div class="card-h"><h2>'+esc(p.Cliente)+'</h2><span class="badge '+badge+'">'+esc(p.Estado)+'</span></div>';
-    h+='<div style="font-size:.78rem;color:#64748B;margin-bottom:8px">📱 '+esc(p.WhatsApp)+' · 📅 '+fmtDate(p.Fecha)+(p.ID_Lote?' · Lote: '+esc(p.ID_Lote):'')+'</div>';
-    if(items.length){h+='<div style="font-size:.82rem;line-height:1.8;color:#374151">';items.forEach(function(it){h+='• '+esc(it.Nombre_Producto)+' x'+it.Cantidad+' · '+fmtP(it.Precio_Unitario)+' c/u<br>'});h+='</div>'}
+    h+='<div style="font-size:.78rem;color:#64748B;margin-bottom:8px">Tel: '+esc(p.WhatsApp)+' - Fecha: '+fmtDate(p.Fecha)+(p.ID_Lote?' - Lote: '+esc(p.ID_Lote):'')+'</div>';
+    if(items.length){h+='<div style="font-size:.82rem;line-height:1.8;color:#374151">';items.forEach(function(it){h+='- '+esc(it.Nombre_Producto)+' x'+it.Cantidad+' - '+fmtP(it.Precio_Unitario)+' c/u<br>'});h+='</div>'}
     h+='<div style="font-size:1.15rem;font-weight:800;color:#FF6B00;margin:8px 0">'+fmtP(p.Total)+'</div>';
     h+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">';
     if(p.Estado==='Preparando'){
-      h+='<button class="wa-btn" onclick="notificar(\''+esc(p.ID_Pedido)+'\',\'Preparando\')">💬</button>';
-      h+='<button class="btn btn-s btn-sm" onclick="marcarEnv(\''+esc(p.ID_Pedido)+'\')">📤 Enviar</button>';
-      h+='<button class="btn btn-w btn-sm" onclick="openAddPedToLote(\''+esc(p.ID_Pedido)+'\')">📦 Al Lote</button>';
+      h+='<button class="wa-btn" onclick="notificar(\''+esc(p.ID_Pedido)+'\',\'Preparando\')">Notificar</button>';
+      h+='<button class="btn btn-s btn-sm" onclick="marcarEnv(\''+esc(p.ID_Pedido)+'\')">Enviar</button>';
+      h+='<button class="btn btn-w btn-sm" onclick="openAddPedToLote(\''+esc(p.ID_Pedido)+'\')">Al Lote</button>';
     }
     if(p.Estado==='Enviado'){
-      h+='<button class="wa-btn" onclick="notificar(\''+esc(p.ID_Pedido)+'\',\'Enviado\')">💬</button>';
-      h+='<button class="btn btn-p btn-sm" onclick="marcarEnt(\''+esc(p.ID_Pedido)+'\')">✅ Entregado</button>';
+      h+='<button class="wa-btn" onclick="notificar(\''+esc(p.ID_Pedido)+'\',\'Enviado\')">Notificar</button>';
+      h+='<button class="btn btn-p btn-sm" onclick="marcarEnt(\''+esc(p.ID_Pedido)+'\')">Entregado</button>';
     }
-    if(p.Estado==='Entregado')h+='<button class="wa-btn" onclick="notificar(\''+esc(p.ID_Pedido)+'\',\'Entregado\')">💬</button>';
-    h+='<button class="btn btn-d btn-sm" style="margin-left:auto" onclick="delPed(\''+esc(p.ID_Pedido)+'\')">🗑️</button>';
+    if(p.Estado==='Entregado')h+='<button class="wa-btn" onclick="notificar(\''+esc(p.ID_Pedido)+'\',\'Entregado\')">Notificar</button>';
+    h+='<button class="btn btn-d btn-sm" style="margin-left:auto" onclick="delPed(\''+esc(p.ID_Pedido)+'\')">X</button>';
     h+='</div></div>';
   });
   return h;
@@ -393,12 +388,12 @@ function fPed(f,btn){
 }
 
 function openAddPedToLote(idPedido){
-  var lotes=(D.lotes||[]).filter(function(l){return l.Estado==='En Compra'||l.Estado==='En Tránsito'});
+  var lotes=(D.lotes||[]).filter(function(l){return l.Estado==='En Compra'||l.Estado==='En Transito'});
   if(!lotes.length){toast('No hay lotes activos. Crea uno primero.',false);return}
-  var h='<div class="fg"><label>Agregar a qué lote</label><select id="aplLote">';
-  lotes.forEach(function(l){h+='<option value="'+esc(l.ID_Lote)+'">'+esc(l.Origen)+' · '+fmtDate(l.Fecha_Envio)+' · '+esc(l.Estado)+'</option>'});
+  var h='<div class="fg"><label>Agregar a que lote</label><select id="aplLote">';
+  lotes.forEach(function(l){h+='<option value="'+esc(l.ID_Lote)+'">'+esc(l.Origen)+' - '+fmtDate(l.Fecha_Envio)+' - '+esc(l.Estado)+'</option>'});
   h+='</select></div>';
-  h+='<div style="font-size:.82rem;color:#4B5563;line-height:1.6;margin:8px 0;padding:12px;background:#FFF7ED;border-radius:10px">Los productos de este pedido se agregarán al lote como <b>📋 Encargo</b> con el nombre del cliente.</div>';
+  h+='<div style="font-size:.82rem;color:#4B5563;line-height:1.6;margin:8px 0;padding:12px;background:#FFF7ED;border-radius:10px">Los productos se agregaran al lote como <b>Encargo</b> con el nombre del cliente.</div>';
   h+='<button class="btn btn-p" onclick="agregarPedALote(\''+esc(idPedido)+'\')">Agregar al Lote</button>';
   openMo('Agregar Pedido al Lote',h);
 }
@@ -412,7 +407,7 @@ function agregarPedALote(idPedido){
 
 function openPedForm(){
   var prods=D.productos||[];
-  var h='<div class="fg"><label>Cliente (ej: Señor Carlos Pérez)</label><input type="text" id="pdCliente" placeholder="Señor / Señora + Nombre"></div>';
+  var h='<div class="fg"><label>Cliente</label><input type="text" id="pdCliente" placeholder="Senor / Senora + Nombre"></div>';
   h+='<div class="fg"><label>WhatsApp</label><input type="tel" id="pdWA" placeholder="5351234567"></div>';
   h+='<div class="fg"><label>Notas</label><textarea id="pdNotas" rows="2"></textarea></div>';
   h+='<div style="font-size:.82rem;font-weight:700;color:#0F294A;margin:12px 0 8px">Productos del pedido</div><div id="pdItems"></div>';
@@ -444,8 +439,8 @@ function renderPedItems(){
   var h='';var total=0;
   window._pedItems.forEach(function(it,i){
     total+=it.Cantidad*it.Precio_Unitario;
-    h+='<div class="item"><div class="info"><div class="nm">'+esc(it.Nombre_Producto)+'</div><div class="dt">x'+it.Cantidad+' · '+fmtP(it.Precio_Unitario)+' c/u</div></div>';
-    h+='<button class="btn btn-d btn-sm" onclick="window._pedItems.splice('+i+',1);renderPedItems()">🗑️</button></div>';
+    h+='<div class="item"><div class="info"><div class="nm">'+esc(it.Nombre_Producto)+'</div><div class="dt">x'+it.Cantidad+' - '+fmtP(it.Precio_Unitario)+' c/u</div></div>';
+    h+='<button class="btn btn-d btn-sm" onclick="window._pedItems.splice('+i+',1);renderPedItems()">X</button></div>';
   });
   h+='<div style="text-align:right;font-weight:800;color:#FF6B00;padding:8px 0">Total: '+fmtP(total)+'</div>';
   document.getElementById('pdItems').innerHTML=h;
@@ -458,49 +453,28 @@ function savePed(){
 }
 
 function marcarEnv(id){api('marcarEnviado',{ID:id}).then(function(r){if(r.ok){toast(r.msg,true);loadAll()}else toast(r.msg,false)})}
-function marcarEnt(id){
-  if(!confirm('¿Marcar como Entregado? Se registrará como venta.'))return;
-  api('marcarEntregado',{ID:id}).then(function(r){if(r.ok){toast(r.msg,true);loadAll()}else toast(r.msg,false)});
-}
-function delPed(id){
-  if(!confirm('¿Eliminar pedido?'))return;
-  api('delPedido',{ID:id}).then(function(r){if(r.ok){toast(r.msg,true);loadAll()}else toast(r.msg,false)});
-}
+function marcarEnt(id){if(!confirm('Marcar como Entregado? Se registrara como venta.'))return;api('marcarEntregado',{ID:id}).then(function(r){if(r.ok){toast(r.msg,true);loadAll()}else toast(r.msg,false)})}
+function delPed(id){if(!confirm('Eliminar pedido?'))return;api('delPedido',{ID:id}).then(function(r){if(r.ok){toast(r.msg,true);loadAll()}else toast(r.msg,false)})}
 
 function notificar(id,estado){
   var p=(D.pedidos||[]).find(function(x){return String(x.ID_Pedido)===String(id)});
   if(!p)return;
   var nombre=p.Cliente||'Estimado/a cliente';
   var msg='';
-  if(estado==='Preparando')msg='Estimado/a '+nombre+', le informamos que su pedido ha sido recibido y está siendo preparado. Le avisaremos cuando sea enviado.\n\n— DUAVA Repuestos';
-  else if(estado==='Enviado')msg='Estimado/a '+nombre+', su pedido ya fue enviado.'+(p.Dias_Pronostico?' Tiempo estimado de entrega: '+p.Dias_Pronostico+' días.':'')+'\n\n— DUAVA Repuestos';
-  else if(estado==='Entregado')msg='Estimado/a '+nombre+', su pedido fue entregado exitosamente. ¡Gracias por confiar en DUAVA Repuestos!';
+  if(estado==='Preparando')msg='Estimado/a '+nombre+', le informamos que su pedido ha sido recibido y esta siendo preparado. Le avisaremos cuando sea enviado.\n\n- DUAVA Repuestos';
+  else if(estado==='Enviado')msg='Estimado/a '+nombre+', su pedido ya fue enviado.'+(p.Dias_Pronostico?' Tiempo estimado de entrega: '+p.Dias_Pronostico+' dias.':'')+'\n\n- DUAVA Repuestos';
+  else if(estado==='Entregado')msg='Estimado/a '+nombre+', su pedido fue entregado exitosamente. Gracias por confiar en DUAVA Repuestos!';
   var num=prompt('WhatsApp del cliente:',p.WhatsApp||'');
   if(!num)return;
   window.open('https://wa.me/'+num.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(msg),'_blank');
 }
 
-function openVentaDirecta(){
-  var prods=(D.productos||[]).filter(function(p){return(parseInt(p.Stock_Disponible)||0)>0});
-  var h='<div class="fg"><label>Producto</label><select id="vdProd"><option value="">Seleccionar...</option>';
-  prods.forEach(function(p){h+='<option value="'+esc(p.ID_Producto)+'">'+esc(p.Nombre)+' (Stock:'+p.Stock_Disponible+')</option>'});
-  h+='</select></div>';
-  h+='<div class="fg"><label>Cantidad</label><input type="number" id="vdCant" value="1" min="1"></div>';
-  h+='<div class="fg"><label>Precio (USD)</label><input type="number" id="vdPrecio" step="0.01"></div>';
-  h+='<div class="fg"><label>Notas</label><textarea id="vdNotas" rows="2"></textarea></div>';
-  h+='<button class="btn btn-p" onclick="saveVentaD()">Registrar Venta</button>';
-  openMo('Venta Directa',h);
-}
-function saveVentaD(){
-  api('saveVentaDirecta',{ID_Producto:document.getElementById('vdProd').value,Cantidad:parseInt(document.getElementById('vdCant').value)||0,Precio_Venta:parseFloat(document.getElementById('vdPrecio').value)||0,Notas:document.getElementById('vdNotas').value})
-  .then(function(r){if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false)});
-}
-
-// ═══ VENTAS ═══
+// VENTAS
 function rVentas(){
-  var h='<div class="card"><div class="card-h"><h2>Historial de Ventas</h2></div>';
+  var h='<button class="btn btn-p" onclick="openVentaForm()" style="margin-bottom:16px;font-size:1.15rem;padding:18px">+ Registrar Venta</button>';
+  h+='<div class="card"><div class="card-h"><h2>Historial de Ventas</h2></div>';
   h+='<div class="fr">';
-  ['hoy','semana','mes_actual','mes_anterior','personalizado'].forEach(function(f,i){
+  ['hoy','semana','mes_actual','mes_anterior','personalizado'].forEach(function(f){
     var labels={hoy:'Hoy',semana:'Semana',mes_actual:'Mes Actual',mes_anterior:'Mes Anterior',personalizado:'Personalizado'};
     h+='<button class="fp'+(vFiltro===f?' on':'')+'" onclick="setVF(\''+f+'\',this)">'+labels[f]+'</button>';
   });
@@ -511,25 +485,31 @@ function rVentas(){
     h+='<div style="flex:1"><label style="font-size:.72rem;font-weight:700;color:#64748B">Hasta</label><input type="date" id="vHasta" value="'+vHasta+'" onchange="vHasta=this.value;rVentas()" style="width:100%;padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;font-family:inherit"></div></div>';
   }
   var ventas=filtrarVentas();
-  var tV=0,tCant=0;
-  ventas.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0;tCant+=parseInt(x.Cantidad)||0});
+  var tV=0,tCant=0,tComis=0;
+  ventas.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0;tCant+=parseInt(x.Cantidad)||0;tComis+=parseFloat(x.Comision_Monto)||0});
   h+='<div class="kpi-g">';
-  h+='<div class="kpi o"><div class="ic">📈</div><div class="val">'+fmtP(tV)+'</div><div class="lbl">Total</div></div>';
-  h+='<div class="kpi b"><div class="ic">🧾</div><div class="val">'+ventas.length+'</div><div class="lbl">N.° Ventas</div></div>';
-  h+='<div class="kpi g"><div class="ic">📦</div><div class="val">'+tCant+'</div><div class="lbl">Unidades</div></div>';
-  h+='<div class="kpi r"><div class="ic">💰</div><div class="val">'+fmtP(ventas.length?tV/ventas.length:0)+'</div><div class="lbl">Promedio</div></div></div>';
-  h+='<div class="fr" style="justify-content:flex-end"><button class="wa-btn" onclick="sendReporteVentas()">📊 Enviar Reporte</button></div>';
+  h+='<div class="kpi o"><div class="ic">-</div><div class="val">'+fmtP(tV)+'</div><div class="lbl">Total</div></div>';
+  h+='<div class="kpi b"><div class="ic">-</div><div class="val">'+ventas.length+'</div><div class="lbl">N. Ventas</div></div>';
+  h+='<div class="kpi g"><div class="ic">-</div><div class="val">'+tCant+'</div><div class="lbl">Unidades</div></div>';
+  h+='<div class="kpi r"><div class="ic">-</div><div class="val">'+fmtP(tComis)+'</div><div class="lbl">Comisiones</div></div>';
+  h+='</div>';
+  h+='<div class="fr" style="justify-content:flex-end"><button class="wa-btn" onclick="sendReporteVentas()">Enviar Reporte</button></div>';
   h+='<div style="margin-top:8px">';
-  if(!ventas.length)h+='<div class="empty">No hay ventas en este período</div>';
+  if(!ventas.length)h+='<div class="empty">No hay ventas en este periodo</div>';
   ventas.slice().reverse().forEach(function(x){
+    var comis=parseFloat(x.Comision_Monto)||0;
     h+='<div class="item"><div class="info"><div class="nm">'+esc(x.Nombre_Producto)+'</div>';
-    h+='<div class="dt">'+fmtDate(x.Fecha)+' '+esc(x.Hora)+' · '+x.Cantidad+'x '+fmtP(x.Precio_Venta)+' c/u · '+(x.Origen_Venta==='Pedido'?'📋':'🏪')+'</div></div>';
+    h+='<div class="dt">'+fmtDate(x.Fecha)+' '+esc(x.Hora)+' - '+x.Cantidad+'x '+fmtP(x.Precio_Venta)+' c/u - '+(x.Origen_Venta==='Pedido'?'Pedido':'Directa');
+    if(comis>0)h+=' - Com: '+fmtP(comis)+' ('+(x.Porciento_Vendedor||0)+'%)';
+    h+='</div></div>';
     h+='<div class="amt green">'+fmtP(x.Total_Venta)+'</div></div>';
   });
   h+='</div></div>';
   document.getElementById('vVentas').innerHTML=h;
 }
+
 function setVF(f){vFiltro=f;if(f!=='personalizado'){vDesde='';vHasta=''}rVentas()}
+
 function filtrarVentas(){
   var v=D.ventas||[],hoy=new Date();hoy.setHours(0,0,0,0);
   var f=new Date(hoy);
@@ -541,7 +521,58 @@ function filtrarVentas(){
   return v;
 }
 
-// ═══ LOTES ═══
+// FORMULARIO VENTA
+function openVentaForm(){
+  var prods=D.productos||[];
+  if(!prods.length){toast('No hay productos',false);return}
+  var h='<div class="fg"><label>Producto</label><select id="vdProd" onchange="ventaProdChange()"><option value="">Seleccionar producto...</option>';
+  prods.forEach(function(p){
+    var stk=parseInt(p.Stock_Disponible)||0;
+    h+='<option value="'+esc(p.ID_Producto)+'" data-precio="'+(parseFloat(p.Precio_Venta)||0)+'">'+esc(p.Nombre)+' ('+esc(p.Codigo_Referencia)+') - Stock: '+stk+'</option>';
+  });
+  h+='</select></div>';
+  h+='<div class="fg"><label>Cantidad</label><input type="number" id="vdCant" value="1" min="1" oninput="calcVenta()"></div>';
+  h+='<div class="fg"><label>Precio Unitario (editable)</label><input type="number" id="vdPrecio" step="0.01" oninput="calcVenta()"></div>';
+  h+='<div class="fg"><label>% Comision Vendedor</label><select id="vdPorc" onchange="calcVenta()"><option value="0">Sin comision</option><option value="5">5%</option><option value="6">6%</option><option value="8">8%</option><option value="10">10%</option><option value="12">12%</option><option value="15">15%</option><option value="20">20%</option></select></div>';
+  h+='<div class="fg"><label>Tipo de Venta</label><select id="vdTipo"><option>Normal</option><option>Promocion</option><option>Desperfecto</option><option>Otro</option></select></div>';
+  h+='<div class="fg"><div class="calc-box" id="vdResumen">Total: <b>$0.00</b><br>Comision: <b>$0.00</b><br>Neto: <b>$0.00</b></div></div>';
+  h+='<div class="fg"><label>Notas</label><textarea id="vdNotas" rows="2"></textarea></div>';
+  h+='<button class="btn btn-p" onclick="saveVentaD()">Registrar Venta</button>';
+  openMo('Registrar Venta',h);
+}
+
+function ventaProdChange(){
+  var sel=document.getElementById('vdProd');
+  var opt=sel.options[sel.selectedIndex];
+  if(opt&&opt.dataset.precio)document.getElementById('vdPrecio').value=opt.dataset.precio;
+  calcVenta();
+}
+
+function calcVenta(){
+  var cant=parseFloat(document.getElementById('vdCant').value)||0;
+  var precio=parseFloat(document.getElementById('vdPrecio').value)||0;
+  var porc=parseFloat(document.getElementById('vdPorc').value)||0;
+  var total=cant*precio;
+  var comis=total*porc/100;
+  document.getElementById('vdResumen').innerHTML='Total: <b style="color:#FF6B00">'+fmtP(total)+'</b><br>Comision ('+porc+'%): <b style="color:#DC2626">'+fmtP(comis)+'</b><br>Neto: <b style="color:#16A34A">'+fmtP(total-comis)+'</b>';
+}
+
+function saveVentaD(){
+  var idProd=document.getElementById('vdProd').value;
+  if(!idProd){toast('Selecciona un producto',false);return}
+  api('saveVentaDirecta',{
+    ID_Producto:idProd,
+    Cantidad:parseInt(document.getElementById('vdCant').value)||0,
+    Precio_Venta:parseFloat(document.getElementById('vdPrecio').value)||0,
+    Porciento_Vendedor:parseFloat(document.getElementById('vdPorc').value)||0,
+    Tipo_Venta:document.getElementById('vdTipo').value,
+    Notas:document.getElementById('vdNotas').value
+  }).then(function(r){
+    if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false);
+  });
+}
+
+// LOTES
 function rLotes(){
   var lotes=(D.lotes||[]).slice().reverse();
   var det=D.detalleLote||[];
@@ -554,17 +585,17 @@ function rLotes(){
     var totalU=0;items.forEach(function(x){totalU+=parseInt(x.Cantidad_Enviada)||0});
     var badge=l.Estado==='Recibido'?'b-ok':(l.Estado==='Cerrado'?'b-info':(l.Estado==='En Compra'?'b-warn':'b-info'));
     h+='<div class="card">';
-    h+='<div class="card-h"><h2>'+esc(l.Origen)+' · '+fmtDate(l.Fecha_Envio)+'</h2><span class="badge '+badge+'">'+esc(l.Estado)+'</span></div>';
+    h+='<div class="card-h"><h2>'+esc(l.Origen)+' - '+fmtDate(l.Fecha_Envio)+'</h2><span class="badge '+badge+'">'+esc(l.Estado)+'</span></div>';
     h+='<div style="font-size:.68rem;color:#94A3B8;margin-bottom:8px">'+esc(l.ID_Lote)+'</div>';
     h+='<div style="font-size:.82rem;color:#4B5563;line-height:1.8">';
-    h+='<b>Unidades:</b> '+totalU+' · <b>Inversión:</b> <span style="color:#FF6B00;font-weight:800">'+fmtP(l.Costo_Inversion_Total)+'</span><br>';
-    h+='<b>Envío:</b> '+fmtP(l.Costo_Envio)+' · <b>Otros:</b> '+fmtP(l.Otros_Gastos)+'</div>';
+    h+='<b>Unidades:</b> '+totalU+' - <b>Inversion:</b> <span style="color:#FF6B00;font-weight:800">'+fmtP(l.Costo_Inversion_Total)+'</span><br>';
+    h+='<b>Envio:</b> '+fmtP(l.Costo_Envio)+' - <b>Otros:</b> '+fmtP(l.Otros_Gastos)+'</div>';
     h+='<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center">';
     h+='<button class="btn btn-w btn-sm" onclick="openLoteDetail('+i+')">Detalle</button>';
-    h+='<button class="btn btn-s btn-sm" onclick="openEditLote('+i+')">✏️ Editar</button>';
-    if(l.Estado==='En Tránsito')h+='<button class="btn btn-p btn-sm" onclick="marcarLlegada(\''+esc(l.ID_Lote)+'\')">Llegada</button>';
-    h+='<button class="wa-btn" onclick="sendManifiesto(\''+esc(l.ID_Lote)+'\')">📦</button>';
-    h+='<button class="btn btn-d btn-sm" onclick="delLote(\''+esc(l.ID_Lote)+'\')" style="margin-left:auto">🗑️</button>';
+    h+='<button class="btn btn-s btn-sm" onclick="openEditLote('+i+')">Editar</button>';
+    if(l.Estado==='En Transito')h+='<button class="btn btn-p btn-sm" onclick="marcarLlegada(\''+esc(l.ID_Lote)+'\')">Llegada</button>';
+    h+='<button class="wa-btn" onclick="sendManifiesto(\''+esc(l.ID_Lote)+'\')">Manifiesto</button>';
+    h+='<button class="btn btn-d btn-sm" onclick="delLote(\''+esc(l.ID_Lote)+'\')" style="margin-left:auto">X</button>';
     h+='</div></div>';
   });
   document.getElementById('vLotes').innerHTML=h;
@@ -576,16 +607,16 @@ function openLoteDetail(idx){
   var tienda=[],encargo=[];
   items.forEach(function(it){if(it.Tipo==='Encargo')encargo.push(it);else tienda.push(it)});
   var h='<div style="font-size:.85rem;line-height:1.8;margin-bottom:14px;color:#374151">';
-  h+='<b>Origen:</b> '+esc(l.Origen)+'<br><b>Fecha Envío:</b> '+fmtDate(l.Fecha_Envio)+'<br>';
-  h+='<b>Envío:</b> '+fmtP(l.Costo_Envio)+' · <b>Otros:</b> '+fmtP(l.Otros_Gastos)+'<br>';
-  h+='<b>Inversión Total:</b> <span style="color:#FF6B00;font-weight:800;font-size:1.1rem">'+fmtP(l.Costo_Inversion_Total)+'</span><br>';
+  h+='<b>Origen:</b> '+esc(l.Origen)+'<br><b>Fecha Envio:</b> '+fmtDate(l.Fecha_Envio)+'<br>';
+  h+='<b>Envio:</b> '+fmtP(l.Costo_Envio)+' - <b>Otros:</b> '+fmtP(l.Otros_Gastos)+'<br>';
+  h+='<b>Inversion Total:</b> <span style="color:#FF6B00;font-weight:800;font-size:1.1rem">'+fmtP(l.Costo_Inversion_Total)+'</span><br>';
   h+='<b>Estado:</b> '+esc(l.Estado)+'</div>';
   if(tienda.length){
-    h+='<div class="sec-divider"><div class="sd-line"></div><div class="sd-text tienda">🏪 Tienda</div><div class="sd-line"></div></div>';
+    h+='<div class="sec-divider"><div class="sd-line"></div><div class="sd-text tienda">TIENDA</div><div class="sd-line"></div></div>';
     tienda.forEach(function(it){h+=loteItemHTML(it,l.ID_Lote)});
   }
   if(encargo.length){
-    h+='<div class="sec-divider"><div class="sd-line"></div><div class="sd-text encargo">📋 Encargos</div><div class="sd-line"></div></div>';
+    h+='<div class="sec-divider"><div class="sd-line"></div><div class="sd-text encargo">PEDIDOS</div><div class="sd-line"></div></div>';
     encargo.forEach(function(it){h+=loteItemHTML(it,l.ID_Lote)});
   }
   if(!items.length)h+='<div class="empty">Sin productos en este lote</div>';
@@ -595,15 +626,15 @@ function openLoteDetail(idx){
 }
 
 function loteItemHTML(it,idLote){
-  var cliente=it.Cliente?' · '+esc(it.Cliente):'';
+  var cliente=it.Cliente?' - '+esc(it.Cliente):'';
   return '<div class="lote-item"><div class="li-nombre">'+esc(it.Nombre_Producto)+'</div>'+
-  '<div class="li-datos">'+(it.Tipo==='Encargo'?'📋':'🏪')+cliente+'<br>'+
-  'Enviados: <b>'+(it.Cantidad_Enviada||0)+'</b> · Restan: <b>'+(it.Cantidad_Restante||0)+'</b><br>'+
-  'Costo: <b>'+fmtP(it.Costo_Real_Unitario)+'</b> · Precio: <b>'+fmtP(it.Precio_Venta_Establecido)+'</b></div>'+
+  '<div class="li-datos">'+(it.Tipo==='Encargo'?'[Pedido]':'[Tienda]')+cliente+'<br>'+
+  'Enviados: <b>'+(it.Cantidad_Enviada||0)+'</b> - Restan: <b>'+(it.Cantidad_Restante||0)+'</b><br>'+
+  'Costo: <b>'+fmtP(it.Costo_Real_Unitario)+'</b> - Precio: <b>'+fmtP(it.Precio_Venta_Establecido)+'</b></div>'+
   '<div style="margin-top:6px;display:flex;gap:6px;align-items:center">'+
   '<span class="badge '+(parseInt(it.Cantidad_Restante)>0?'b-ok':'b-er')+'">'+esc(it.Estado_Item)+'</span>'+
-  '<button class="btn btn-w btn-sm" onclick="openEditItem(\''+esc(idLote)+'\',\''+esc(it.ID_Producto)+'\')">✏️</button>'+
-  '<button class="btn btn-d btn-sm" onclick="delItemLote(\''+esc(idLote)+'\',\''+esc(it.ID_Producto)+'\')">🗑️</button>'+
+  '<button class="btn btn-w btn-sm" onclick="openEditItem(\''+esc(idLote)+'\',\''+esc(it.ID_Producto)+'\')">Editar</button>'+
+  '<button class="btn btn-d btn-sm" onclick="delItemLote(\''+esc(idLote)+'\',\''+esc(it.ID_Producto)+'\')">X</button>'+
   '</div></div>';
 }
 
@@ -625,21 +656,19 @@ function saveEditItem(idLote,idProd){
 }
 
 function delItemLote(idLote,idProd){
-  if(!confirm('¿Eliminar este item del lote?'))return;
+  if(!confirm('Eliminar este item del lote?'))return;
   api('delItemLote',{idLote:idLote,idProd:idProd}).then(function(r){if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false)});
 }
 
 function openEditLote(idx){
   var l=(D.lotes||[]).slice().reverse()[idx];if(!l)return;
-  var h='<div class="fg"><label>Fecha Envío (opcional)</label><input type="date" id="elFecha" value="'+String(l.Fecha_Envio||'').split('T')[0]+'"></div>';
-  h+='<div class="fg"><label>Origen</label><select id="elOrigen"><option'+(l.Origen==='EE.UU.'?' selected':'')+'>EE.UU.</option><option'+(l.Origen==='México'?' selected':'')+'>México</option><option'+(l.Origen==='Bolivia'?' selected':'')+'>Bolivia</option><option'+(l.Origen==='Brasil'?' selected':'')+'>Brasil</option><option'+(l.Origen==='China'?' selected':'')+'>China</option></select></div>';
-  h+='<div class="fg"><label>Costo Envío (opcional)</label><input type="number" id="elEnvio" step="0.01" value="'+(l.Costo_Envio||0)+'"></div>';
+  var h='<div class="fg"><label>Fecha Envio (opcional)</label><input type="date" id="elFecha" value="'+String(l.Fecha_Envio||'').split('T')[0]+'"></div>';
+  h+='<div class="fg"><label>Origen</label><select id="elOrigen"><option'+(l.Origen==='EE.UU.'?' selected':'')+'>EE.UU.</option><option'+(l.Origen==='Mexico'?' selected':'')+'>Mexico</option><option'+(l.Origen==='Bolivia'?' selected':'')+'>Bolivia</option><option'+(l.Origen==='Brasil'?' selected':'')+'>Brasil</option><option'+(l.Origen==='China'?' selected':'')+'>China</option></select></div>';
+  h+='<div class="fg"><label>Costo Envio (opcional)</label><input type="number" id="elEnvio" step="0.01" value="'+(l.Costo_Envio||0)+'"></div>';
   h+='<div class="fg"><label>Otros Gastos (opcional)</label><input type="number" id="elOtros" step="0.01" value="'+(l.Otros_Gastos||0)+'"></div>';
-  h+='<div class="fg"><label>Estado</label><select id="elEstado">';
-  ['En Compra','En Tránsito','Recibido','Cerrado'].forEach(function(e){h+='<option'+(l.Estado===e?' selected':'')+'>'+e+'</option>'});
-  h+='</select></div>';
-  h+='<div class="fg"><label>Días Pronóstico Envío</label><input type="number" id="elDEnvio" value="'+(l.Dias_Pronostico_Envio||0)+'"></div>';
-  h+='<div class="fg"><label>Días Pronóstico Venta</label><input type="number" id="elDVenta" value="'+(l.Dias_Pronostico_Venta||0)+'"></div>';
+  h+='<div class="fg"><label>Estado</label><select id="elEstado"><option'+(l.Estado==='En Compra'?' selected':'')+'>En Compra</option><option'+(l.Estado==='En Transito'?' selected':'')+'>En Transito</option><option'+(l.Estado==='Recibido'?' selected':'')+'>Recibido</option><option'+(l.Estado==='Cerrado'?' selected':'')+'>Cerrado</option></select></div>';
+  h+='<div class="fg"><label>Dias Pronostico Envio</label><input type="number" id="elDEnvio" value="'+(l.Dias_Pronostico_Envio||0)+'"></div>';
+  h+='<div class="fg"><label>Dias Pronostico Venta</label><input type="number" id="elDVenta" value="'+(l.Dias_Pronostico_Venta||0)+'"></div>';
   h+='<div class="fg"><label>Notas</label><textarea id="elNotas" rows="2">'+esc(l.Notas||'')+'</textarea></div>';
   h+='<button class="btn btn-p" onclick="saveEditLote(\''+esc(l.ID_Lote)+'\')">Guardar Cambios</button>';
   openMo('Editar Lote',h);
@@ -651,11 +680,11 @@ function saveEditLote(idLote){
 }
 
 function marcarLlegada(id){
-  if(!confirm('¿Marcar como Recibido? El stock se actualizará.'))return;
+  if(!confirm('Marcar como Recibido? El stock se actualizara.'))return;
   api('marcarLlegada',{ID:id}).then(function(r){if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false)});
 }
 function delLote(id){
-  if(!confirm('¿Eliminar lote y todos sus items?'))return;
+  if(!confirm('Eliminar lote y todos sus items?'))return;
   api('delLote',{ID:id}).then(function(r){if(r.ok){toast(r.msg,true);loadAll()}else toast(r.msg,false)});
 }
 
@@ -664,28 +693,28 @@ function sendManifiesto(idLote){
   var l=(D.lotes||[]).find(function(x){return String(x.ID_Lote)===String(idLote)});
   var tienda=[],encargo=[];
   items.forEach(function(it){if(it.Tipo==='Encargo')encargo.push(it);else tienda.push(it)});
-  var msg='📦 *MANIFIESTO LOTE*\n';
-  if(l)msg+='📅 '+fmtDate(l.Fecha_Envio)+' · '+l.Origen+'\n';
-  msg+='═══════════════════\n';
+  var msg='*MANIFIESTO LOTE*\n';
+  if(l)msg+='Fecha: '+fmtDate(l.Fecha_Envio)+' - '+l.Origen+'\n';
+  msg+='==============\n';
   var total=0,piezas=0,n=0;
   if(tienda.length){
-    msg+='🏪 *TIENDA:*\n';
+    msg+='*TIENDA:*\n';
     tienda.forEach(function(it){
       var cant=parseInt(it.Cantidad_Enviada)||0,precio=parseFloat(it.Precio_Venta_Establecido)||0,sub=cant*precio;
       total+=sub;piezas+=cant;n++;
-      msg+=n+'. '+it.Nombre_Producto+'\n   x'+cant+' · '+fmtP(precio)+' c/u = '+fmtP(sub)+'\n';
+      msg+=n+'. '+it.Nombre_Producto+'\n   x'+cant+' - '+fmtP(precio)+' c/u = '+fmtP(sub)+'\n';
     });
-    msg+='─────────────────\n';
+    msg+='--------------\n';
   }
   if(encargo.length){
-    msg+='📋 *PEDIDOS:*\n';
+    msg+='*PEDIDOS:*\n';
     encargo.forEach(function(it){
       var cant=parseInt(it.Cantidad_Enviada)||0,precio=parseFloat(it.Precio_Venta_Establecido)||0,sub=cant*precio;
       total+=sub;piezas+=cant;n++;
-      msg+=n+'. '+it.Nombre_Producto+'\n   x'+cant+' · '+fmtP(precio)+' c/u = '+fmtP(sub)+'\n';
-      if(it.Cliente)msg+='   → '+it.Cliente+'\n';
+      msg+=n+'. '+it.Nombre_Producto+'\n   x'+cant+' - '+fmtP(precio)+' c/u = '+fmtP(sub)+'\n';
+      if(it.Cliente)msg+='   -> '+it.Cliente+'\n';
     });
-    msg+='─────────────────\n';
+    msg+='--------------\n';
   }
   msg+='Total piezas: '+piezas+'\n';
   msg+='*TOTAL: '+fmtP(total)+'*';
@@ -693,9 +722,9 @@ function sendManifiesto(idLote){
 }
 
 function openLoteForm(){
-  var h='<div class="fg"><label>Origen (obligatorio)</label><select id="lfOrigen"><option>EE.UU.</option><option>México</option><option>Bolivia</option><option>Brasil</option><option>China</option></select></div>';
-  h+='<div class="fg"><label>Fecha Envío (opcional)</label><input type="date" id="lfFecha"></div>';
-  h+='<div class="fg"><label>Costo Envío (opcional)</label><input type="number" id="lfEnvio" step="0.01" value="0"></div>';
+  var h='<div class="fg"><label>Origen (obligatorio)</label><select id="lfOrigen"><option>EE.UU.</option><option>Mexico</option><option>Bolivia</option><option>Brasil</option><option>China</option></select></div>';
+  h+='<div class="fg"><label>Fecha Envio (opcional)</label><input type="date" id="lfFecha"></div>';
+  h+='<div class="fg"><label>Costo Envio (opcional)</label><input type="number" id="lfEnvio" step="0.01" value="0"></div>';
   h+='<div class="fg"><label>Otros Gastos (opcional)</label><input type="number" id="lfOtros" step="0.01" value="0"></div>';
   h+='<div class="fg"><label>Notas (opcional)</label><textarea id="lfNotas" rows="2"></textarea></div>';
   h+='<button class="btn btn-p" onclick="saveLote()">Crear Lote</button>';
@@ -714,7 +743,7 @@ function openAddItem(idLote){
   h+='</select></div>';
   h+='<div class="fg"><label>Cantidad</label><input type="number" id="aiCant" value="1" min="1"></div>';
   h+='<div class="fg"><label>Tipo</label><select id="aiTipo"><option>Tienda</option><option>Encargo</option></select></div>';
-  h+='<div class="fg"><label>Cliente (solo si es Encargo)</label><input type="text" id="aiCliente" placeholder="Señor / Señora + Nombre"></div>';
+  h+='<div class="fg"><label>Cliente (solo si es Encargo)</label><input type="text" id="aiCliente" placeholder="Nombre del cliente"></div>';
   h+='<div class="fg"><label>Costo Unitario (USD)</label><input type="number" id="aiCosto" step="0.01"></div>';
   h+='<div class="fg"><label>Precio Venta (USD)</label><input type="number" id="aiPrecio" step="0.01"></div>';
   h+='<button class="btn btn-p" onclick="addItemLote(\''+esc(idLote)+'\')">Agregar al Lote</button>';
@@ -743,25 +772,27 @@ function saveAlta(){
   .then(function(r){if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false)});
 }
 
-// ═══ FINANZAS ═══
+// FINANZAS
 function rFin(){
   var v=D.ventas||[],g=D.gastos||[],r=D.remesas||[];
-  var tV=0;v.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0});
+  var tV=0,tComis=0;v.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0;tComis+=parseFloat(x.Comision_Monto)||0});
   var tGast=0;g.forEach(function(x){tGast+=parseFloat(x.Monto)||0});
   var tRem=0,tBs=0;r.forEach(function(x){tRem+=parseFloat(x.Monto_Recibido_USD)||0;tBs+=parseFloat(x.Monto_Bolivianos)||0});
-  var saldo=tV-tRem;
+  var saldo=tV-tComis-tRem;
   var h='<div class="card"><div class="card-h"><h2>Efectivo en Cuba</h2></div>';
   h+='<div class="kpi-g">';
-  h+='<div class="kpi o"><div class="ic">💵</div><div class="val">'+fmtP(tV)+'</div><div class="lbl">Vendido</div></div>';
-  h+='<div class="kpi g"><div class="ic">✅</div><div class="val">'+fmtP(tRem)+'</div><div class="lbl">Recuperado</div></div>';
-  h+='<div class="kpi r"><div class="ic">⏳</div><div class="val">'+fmtP(saldo)+'</div><div class="lbl">Pendiente</div></div>';
-  h+='<div class="kpi b"><div class="ic">🏦</div><div class="val">'+fmtBs(tBs)+'</div><div class="lbl">Bolivianos</div></div></div>';
+  h+='<div class="kpi o"><div class="ic">-</div><div class="val">'+fmtP(tV)+'</div><div class="lbl">Vendido</div></div>';
+  h+='<div class="kpi r"><div class="ic">-</div><div class="val">'+fmtP(tComis)+'</div><div class="lbl">Comisiones</div></div>';
+  h+='<div class="kpi g"><div class="ic">-</div><div class="val">'+fmtP(tRem)+'</div><div class="lbl">Recuperado</div></div>';
+  h+='<div class="kpi b"><div class="ic">-</div><div class="val">'+fmtP(saldo)+'</div><div class="lbl">Pendiente</div></div>';
+  h+='</div>';
+  h+='<div style="text-align:center;font-size:.82rem;color:#4B5563;padding:8px">Bolivianos: <b>'+fmtBs(tBs)+'</b></div>';
   h+='<button class="btn btn-p" onclick="openRemesaForm()">+ Registrar Remesa</button></div>';
   h+='<div class="card"><div class="card-h"><h2>Remesas</h2><span class="badge b-info">'+r.length+'</span></div>';
   if(!r.length)h+='<div class="empty">No hay remesas</div>';
   r.slice().reverse().forEach(function(x){
     h+='<div class="item"><div class="info"><div class="nm">'+fmtP(x.Monto_Recibido_USD)+' = '+fmtBs(x.Monto_Bolivianos)+'</div>';
-    h+='<div class="dt">'+fmtDate(x.Fecha)+' · '+esc(x.Recibido_Por)+' · Tasa: '+x.Tasa_Cambio_Bs+'</div></div>';
+    h+='<div class="dt">'+fmtDate(x.Fecha)+' - '+esc(x.Recibido_Por)+' - Tasa: '+x.Tasa_Cambio_Bs+'</div></div>';
     h+='<div class="amt red">'+fmtP(x.Saldo_Pendiente_Cuba)+'</div></div>';
   });
   h+='</div>';
@@ -769,23 +800,23 @@ function rFin(){
   h+='<button class="btn btn-p" onclick="openGastoForm()">+ Registrar Gasto</button><div style="margin-top:10px">';
   if(!g.length)h+='<div class="empty">No hay gastos</div>';
   g.slice().reverse().forEach(function(x){
-    h+='<div class="item"><div class="info"><div class="nm">'+esc(x.Descripcion)+'</div><div class="dt">'+fmtDate(x.Fecha)+' · '+esc(x.Categoria)+'</div></div>';
+    h+='<div class="item"><div class="info"><div class="nm">'+esc(x.Descripcion)+'</div><div class="dt">'+fmtDate(x.Fecha)+' - '+esc(x.Categoria)+'</div></div>';
     h+='<div class="amt red">'+fmtP(x.Monto)+'</div></div>';
   });
   h+='</div></div>';
   h+='<div class="card"><div class="card-h"><h2>Reportes</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap">';
-  h+='<button class="wa-btn" onclick="sendReporteVentas()">📊 Ventas</button>';
-  h+='<button class="wa-btn" onclick="sendReporteEfectivo()">💰 Efectivo</button>';
-  h+='<button class="wa-btn" onclick="sendReporteBs()">🏦 Bs</button></div></div>';
+  h+='<button class="wa-btn" onclick="sendReporteVentas()">Reporte Ventas</button>';
+  h+='<button class="wa-btn" onclick="sendReporteEfectivo()">Estado Efectivo</button>';
+  h+='<button class="wa-btn" onclick="sendReporteBs()">Resumen Bs</button></div></div>';
   document.getElementById('vFin').innerHTML=h;
 }
 
 function openRemesaForm(){
   var h='<div class="fg"><label>Monto Recibido (USD)</label><input type="number" id="rmUSD" step="0.01" oninput="calcBs()"></div>';
   h+='<div class="fg"><label>Tasa de Cambio (Bs por 1 USD)</label><input type="number" id="rmTasa" step="0.01" oninput="calcBs()" placeholder="Ej: 11.50"></div>';
-  h+='<div class="fg"><div style="background:#FFF7ED;border:1.5px solid #FFEDD5;border-radius:10px;padding:12px;font-size:.92rem;color:#EA580C;font-weight:700;text-align:center" id="rmCalc">Bs: 0.00</div></div>';
+  h+='<div class="fg"><div class="calc-box" id="rmCalc">Bs: 0.00</div></div>';
   h+='<div class="fg"><label>Recibido Por</label><input type="text" id="rmPor"></div>';
-  h+='<div class="fg"><label>Vía de Cambio</label><input type="text" id="rmVia"></div>';
+  h+='<div class="fg"><label>Via de Cambio</label><input type="text" id="rmVia"></div>';
   h+='<div class="fg"><label>Nota</label><textarea id="rmNota" rows="2"></textarea></div>';
   h+='<button class="btn btn-p" onclick="saveRemesa()">Registrar</button>';
   openMo('Registrar Remesa',h);
@@ -797,9 +828,9 @@ function saveRemesa(){
 }
 
 function openGastoForm(){
-  var h='<div class="fg"><label>Descripción</label><input type="text" id="gtDesc"></div>';
+  var h='<div class="fg"><label>Descripcion</label><input type="text" id="gtDesc"></div>';
   h+='<div class="fg"><label>Monto (USD)</label><input type="number" id="gtMonto" step="0.01"></div>';
-  h+='<div class="fg"><label>Categoría</label><select id="gtCat"><option>Envío</option><option>Transporte</option><option>Alquiler</option><option>Otro</option></select></div>';
+  h+='<div class="fg"><label>Categoria</label><select id="gtCat"><option>Envio</option><option>Transporte</option><option>Alquiler</option><option>Otro</option></select></div>';
   h+='<div class="fg"><label>Notas</label><textarea id="gtNotas" rows="2"></textarea></div>';
   h+='<button class="btn btn-p" onclick="saveGasto()">Registrar</button>';
   openMo('Registrar Gasto',h);
@@ -809,22 +840,23 @@ function saveGasto(){
   .then(function(r){if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false)});
 }
 
+// PRODUCTOS
 function openProdForm(idProd){
   var p=null;
   if(idProd)p=(D.productos||[]).find(function(x){return String(x.ID_Producto)===String(idProd)});
   var h='';
-  h+='<div class="fg"><label>2 · Código Referencia</label><input type="text" id="pfCodigo" value="'+esc(p?p.Codigo_Referencia:'')+'"></div>';
-  h+='<div class="fg"><label>3 · Nombre</label><input type="text" id="pfNombre" value="'+esc(p?p.Nombre:'')+'"></div>';
-  h+='<div class="fg"><label>4 · Marca</label><input type="text" id="pfMarca" value="'+esc(p?p.Marca_Vehiculo:'')+'"></div>';
-  h+='<div class="fg"><label>5 · Tipo Vehículo</label><select id="pfTipo"><option'+(p&&p.Tipo_Vehiculo==='Moto'?' selected':'')+'>Moto</option><option'+(p&&p.Tipo_Vehiculo==='Auto'?' selected':'')+'>Auto</option><option'+(p&&p.Tipo_Vehiculo==='Universal'?' selected':'')+'>Universal</option></select></div>';
-  h+='<div class="fg"><label>6 · Modelo Compatible</label><input type="text" id="pfModelo" value="'+esc(p?p.Modelo_Compatible:'')+'"></div>';
-  h+='<div class="fg"><label>7 · Categoría</label><select id="pfCat"><option'+(p&&p.Categoria==='Motor'?' selected':'')+'>Motor</option><option'+(p&&p.Categoria==='Eléctrico'?' selected':'')+'>Eléctrico</option><option'+(p&&p.Categoria==='Frenos'?' selected':'')+'>Frenos</option><option'+(p&&p.Categoria==='Transmisión'?' selected':'')+'>Transmisión</option><option'+(p&&p.Categoria==='Carrocería'?' selected':'')+'>Carrocería</option><option'+(p&&p.Categoria==='Filtros'?' selected':'')+'>Filtros</option></select></div>';
-  h+='<div class="fg"><label>8 · Precio Venta (USD)</label><input type="number" id="pfPrecio" step="0.01" value="'+(p?parseFloat(p.Precio_Venta)||0:'')+'"></div>';
-  h+='<div class="fg"><label>9 · Stock Disponible</label><input type="number" id="pfStock" value="'+(p?(parseInt(p.Stock_Disponible)||0):0)+'"></div>';
-  h+='<div class="fg"><label>10 · Estado</label><select id="pfEstado"><option'+(p&&p.Estado==='Activo'?' selected':'')+'>Activo</option><option'+(p&&p.Estado==='Oculto'?' selected':'')+'>Oculto</option></select></div>';
-  h+='<div class="fg"><label>11 · URL Foto</label><input type="text" id="pfFoto" value="'+esc(p?p.URL_Foto:'')+'"></div>';
-  h+='<div class="fg"><label>12 · Notas Técnicas</label><textarea id="pfNotas" rows="2">'+esc(p?p.Notas_Tecnicas:'')+'</textarea></div>';
-  h+='<div class="fg"><label>13 · Stock Encargos</label><input type="number" id="pfEncargos" value="'+(p?(parseInt(p.Stock_Encargos)||0):0)+'"></div>';
+  h+='<div class="fg"><label>Codigo Referencia</label><input type="text" id="pfCodigo" value="'+esc(p?p.Codigo_Referencia:'')+'"></div>';
+  h+='<div class="fg"><label>Nombre</label><input type="text" id="pfNombre" value="'+esc(p?p.Nombre:'')+'"></div>';
+  h+='<div class="fg"><label>Marca</label><input type="text" id="pfMarca" value="'+esc(p?p.Marca_Vehiculo:'')+'"></div>';
+  h+='<div class="fg"><label>Tipo Vehiculo</label><select id="pfTipo"><option'+(p&&p.Tipo_Vehiculo==='Moto'?' selected':'')+'>Moto</option><option'+(p&&p.Tipo_Vehiculo==='Auto'?' selected':'')+'>Auto</option><option'+(p&&p.Tipo_Vehiculo==='Universal'?' selected':'')+'>Universal</option></select></div>';
+  h+='<div class="fg"><label>Modelo Compatible</label><input type="text" id="pfModelo" value="'+esc(p?p.Modelo_Compatible:'')+'"></div>';
+  h+='<div class="fg"><label>Categoria</label><select id="pfCat"><option'+(p&&p.Categoria==='Motor'?' selected':'')+'>Motor</option><option'+(p&&p.Categoria==='Eléctrico'?' selected':'')+'>Eléctrico</option><option'+(p&&p.Categoria==='Frenos'?' selected':'')+'>Frenos</option><option'+(p&&p.Categoria==='Transmisión'?' selected':'')+'>Transmisión</option><option'+(p&&p.Categoria==='Carrocería'?' selected':'')+'>Carrocería</option><option'+(p&&p.Categoria==='Filtros'?' selected':'')+'>Filtros</option></select></div>';
+  h+='<div class="fg"><label>Precio Venta (USD)</label><input type="number" id="pfPrecio" step="0.01" value="'+(p?parseFloat(p.Precio_Venta)||0:'')+'"></div>';
+  h+='<div class="fg"><label>Stock Disponible</label><input type="number" id="pfStock" value="'+(p?(parseInt(p.Stock_Disponible)||0):0)+'"></div>';
+  h+='<div class="fg"><label>Estado</label><select id="pfEstado"><option'+(p&&p.Estado==='Activo'?' selected':'')+'>Activo</option><option'+(p&&p.Estado==='Oculto'?' selected':'')+'>Oculto</option></select></div>';
+  h+='<div class="fg"><label>URL Foto</label><input type="text" id="pfFoto" value="'+esc(p?p.URL_Foto:'')+'"></div>';
+  h+='<div class="fg"><label>Notas Tecnicas</label><textarea id="pfNotas" rows="2">'+esc(p?p.Notas_Tecnicas:'')+'</textarea></div>';
+  h+='<div class="fg"><label>Stock Encargos</label><input type="number" id="pfEncargos" value="'+(p?(parseInt(p.Stock_Encargos)||0):0)+'"></div>';
   h+='<button class="btn btn-p" onclick="saveProd(\''+(idProd?esc(idProd):'')+'\')">'+(idProd?'Actualizar':'Crear')+'</button>';
   openMo(idProd?'Editar Producto':'Nuevo Producto',h);
 }
@@ -834,59 +866,69 @@ function saveProd(idProd){
   .then(function(r){if(r.ok){toast(r.msg,true);loadAll();closeMo()}else toast(r.msg,false)});
 }
 
-// ═══ WHATSAPP ═══
+// WHATSAPP
 function waPrompt(msg,key){
   var def=cfgVal(key).replace(/[^0-9]/g,'')||'';
-  var num=prompt('Número de WhatsApp:',def);
+  var num=prompt('Numero de WhatsApp:',def);
   if(!num)return;
   num=num.replace(/[^0-9]/g,'');
-  if(!num){toast('Número inválido',false);return}
+  if(!num){toast('Numero invalido',false);return}
   window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
 }
 
 function sendReporteVentas(){
   var v=filtrarVentas();
-  var periodo={hoy:'Hoy',semana:'Última Semana',mes_actual:'Mes Actual',mes_anterior:'Mes Anterior',personalizado:'Personalizado'}[vFiltro]||'Todo';
+  var periodo={hoy:'Hoy',semana:'Ultima Semana',mes_actual:'Mes Actual',mes_anterior:'Mes Anterior',personalizado:'Personalizado'}[vFiltro]||'Todo';
   if(vFiltro==='personalizado'&&vDesde&&vHasta)periodo=vDesde+' al '+vHasta;
-  var msg='📊 *REPORTE DE VENTAS*\n📅 '+periodo+'\n═══════════════════\n';
-  if(!v.length)msg+='No hay ventas en este período.\n';
-  var total=0,piezas=0;
+  var msg='*REPORTE DE VENTAS*\nFecha: '+fmtToday()+'\nPeriodo: '+periodo+'\n==============\n';
+  if(!v.length)msg+='No hay ventas en este periodo.\n';
+  var total=0,piezas=0,comis=0;
   v.forEach(function(x,i){
-    var sub=parseFloat(x.Total_Venta)||0,cant=parseInt(x.Cantidad)||0;
-    total+=sub;piezas+=cant;
-    msg+=(i+1)+'. '+x.Nombre_Producto+'\n   x'+cant+' · '+fmtP(x.Precio_Venta)+' c/u = '+fmtP(sub)+'\n';
+    var sub=parseFloat(x.Total_Venta)||0;
+    var cant=parseInt(x.Cantidad)||0;
+    var cm=parseFloat(x.Comision_Monto)||0;
+    total+=sub;piezas+=cant;comis+=cm;
+    msg+=(i+1)+'. '+x.Nombre_Producto+'\n   x'+cant+' - '+fmtP(x.Precio_Venta)+' c/u = '+fmtP(sub)+'\n';
+    if(cm>0)msg+='   Comision ('+(x.Porciento_Vendedor||0)+'%): '+fmtP(cm)+'\n';
   });
-  msg+='─────────────────\nN.° ventas: '+v.length+'\nTotal piezas: '+piezas+'\n*TOTAL: '+fmtP(total)+'*';
+  msg+='==============\n';
+  msg+='N. ventas: '+v.length+'\n';
+  msg+='Total piezas: '+piezas+'\n';
+  if(comis>0)msg+='Total comisiones: '+fmtP(comis)+'\n';
+  msg+='*TOTAL: '+fmtP(total)+'*';
   waPrompt(msg,'WHATSAPP_CUBA');
 }
 
 function sendReporteEfectivo(){
   var v=D.ventas||[],r=D.remesas||[];
-  var tV=0,tR=0;
-  v.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0});
+  var tV=0,tR=0,tC=0;
+  v.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0;tC+=parseFloat(x.Comision_Monto)||0});
   r.forEach(function(x){tR+=parseFloat(x.Monto_Recibido_USD)||0});
-  var msg='💰 *ESTADO DE EFECTIVO*\n📅 '+new Date().toLocaleDateString('es-ES')+'\n═══════════════════\n';
-  msg+='Total vendido: '+fmtP(tV)+'\nTotal recuperado: '+fmtP(tR)+'\n*Saldo pendiente: '+fmtP(tV-tR)+'*';
+  var msg='*ESTADO DE EFECTIVO*\nFecha: '+fmtToday()+'\n==============\n';
+  msg+='Total vendido: '+fmtP(tV)+'\n';
+  msg+='Comision vendedores: '+fmtP(tC)+'\n';
+  msg+='Total recuperado: '+fmtP(tR)+'\n';
+  msg+='*Saldo pendiente: '+fmtP(tV-tC-tR)+'*';
   waPrompt(msg,'WHATSAPP_REMESAS');
 }
 
 function sendReporteBs(){
   var r=D.remesas||[];
-  var msg='🏦 *RESUMEN EN BOLIVIANOS*\n📅 '+new Date().toLocaleDateString('es-ES')+'\n═══════════════════\n';
+  var msg='*RESUMEN EN BOLIVIANOS*\nFecha: '+fmtToday()+'\n==============\n';
   var tUSD=0,tBs=0;
   r.forEach(function(x,i){
-    msg+=(i+1)+'. '+fmtDate(x.Fecha)+' · '+fmtP(x.Monto_Recibido_USD)+' × '+x.Tasa_Cambio_Bs+' = '+fmtBs(x.Monto_Bolivianos)+'\n';
+    msg+=(i+1)+'. '+fmtDate(x.Fecha)+' - '+fmtP(x.Monto_Recibido_USD)+' x '+x.Tasa_Cambio_Bs+' = '+fmtBs(x.Monto_Bolivianos)+'\n';
     tUSD+=parseFloat(x.Monto_Recibido_USD)||0;tBs+=parseFloat(x.Monto_Bolivianos)||0;
   });
-  msg+='─────────────────\n*Total: '+fmtP(tUSD)+' = '+fmtBs(tBs)+'*';
+  msg+='==============\n*Total: '+fmtP(tUSD)+' = '+fmtBs(tBs)+'*';
   waPrompt(msg,'WHATSAPP_REMESAS');
 }
 
-// ═══ MODAL ═══
+// MODAL
 function openMo(t,b){document.getElementById('moTitle').textContent=t;document.getElementById('moBody').innerHTML=b;document.getElementById('modal').classList.remove('hidden')}
 function closeMo(e){if(e&&e.target!==document.getElementById('modal'))return;document.getElementById('modal').classList.add('hidden')}
 
-// ═══ INIT ═══
+// INIT
 document.getElementById('loginPin').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 </script>
 </body>
