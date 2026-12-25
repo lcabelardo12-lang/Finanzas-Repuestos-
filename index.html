@@ -708,6 +708,66 @@ function sendManifiesto(idLote){
   var tienda=[],encargo=[];
   items.forEach(function(it){if(it.Tipo==='Encargo')encargo.push(it);else tienda.push(it)});
   var msg='';
+  msg+='\ud83d\udce6 *MANIFIESTO DE LOTE*
+';
+  msg+='\ud83d\udcc5 '+fmtDate(l?l.Fecha_Envio:'')+'
+';
+  msg+='\ud83c\udf0d '+(l?l.Origen:'')+'
+';
+  msg+='\ud83d\udccb '+(l?l.Estado:'')+'
+';
+  msg+='
+\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
+
+';
+  var total=0,piezas=0,n=0;
+  if(tienda.length){
+    msg+='\ud83c\udfea *MERCANC\u00cdA PARA TIENDA:*
+
+';
+    tienda.forEach(function(it){
+      var cant=parseInt(it.Cantidad_Enviada)||0,precio=parseFloat(it.Precio_Venta_Establecido)||0,sub=cant*precio;
+      total+=sub;piezas+=cant;n++;
+      msg+='\ud83d\udd39 *'+n+'. '+it.Nombre_Producto+'*
+';
+      msg+='   \ud83d\udce6 '+cant+' unidades \u00d7 '+fmtP(precio)+'
+';
+      msg+='   \ud83d\udcb0 Subtotal: *'+fmtP(sub)+'*
+
+';
+    });
+  }
+  if(encargo.length){
+    msg+='\ud83d\udccb *PEDIDOS DE CLIENTES:*
+
+';
+    encargo.forEach(function(it){
+      var cant=parseInt(it.Cantidad_Enviada)||0,precio=parseFloat(it.Precio_Venta_Establecido)||0,sub=cant*precio;
+      total+=sub;piezas+=cant;n++;
+      msg+='\ud83d\udd39 *'+n+'. '+it.Nombre_Producto+'*
+';
+      msg+='   \ud83d\udce6 '+cant+' unidades \u00d7 '+fmtP(precio)+'
+';
+      msg+='   \ud83d\udcb0 Subtotal: *'+fmtP(sub)+'*
+';
+      if(it.Cliente)msg+='   \ud83d\udc64 *'+it.Cliente+'*
+';
+      msg+='
+';
+    });
+  }
+  msg+='\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
+';
+  msg+='\ud83d\udce6 Total piezas: *'+piezas+'*
+';
+  msg+='\ud83d\udcb5 *TOTAL: '+fmtP(total)+'*
+';
+  msg+='\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501';
+  waPrompt(msg,'WHATSAPP_CUBA');
+}
+  var tienda=[],encargo=[];
+  items.forEach(function(it){if(it.Tipo==='Encargo')encargo.push(it);else tienda.push(it)});
+  var msg='';
   msg+='*MANIFIESTO DE LOTE*\n';
   msg+='Fecha: '+fmtDate(l?l.Fecha_Envio:'')+'\n';
   msg+='Origen: '+(l?l.Origen:'')+'\n';
@@ -903,6 +963,54 @@ function sendReporteVentas(){
   var periodo={hoy:'Hoy',semana:'Ultima Semana',mes_actual:'Mes Actual',mes_anterior:'Mes Anterior',personalizado:'Personalizado'}[vFiltro]||'Todo';
   if(vFiltro==='personalizado'&&vDesde&&vHasta)periodo=vDesde+' al '+vHasta;
   var msg='';
+  msg+='\ud83d\udcca *REPORTE DE VENTAS*
+';
+  msg+='\ud83d\udcc5 '+fmtToday()+'
+';
+  msg+='\ud83d\udcc6 Per\u00edodo: *'+periodo+'*
+';
+  msg+='
+\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
+
+';
+  if(!v.length)msg+='\u26a0\ufe0f No hay ventas en este per\u00edodo.
+
+';
+  var total=0,piezas=0,comis=0;
+  v.forEach(function(x,i){
+    var sub=parseFloat(x.Total_Venta)||0;
+    var cant=parseInt(x.Cantidad)||0;
+    var cm=parseFloat(x.Comision_Monto)||0;
+    total+=sub;piezas+=cant;comis+=cm;
+    msg+='\ud83d\udd39 *'+(i+1)+'. '+x.Nombre_Producto+'*
+';
+    msg+='   \ud83d\udce6 Cantidad: *'+cant+'*
+';
+    msg+='   \ud83d\udcb2 Precio: '+fmtP(x.Precio_Venta)+' c/u
+';
+    msg+='   \ud83d\udcb0 Subtotal: *'+fmtP(sub)+'*
+';
+    if(cm>0)msg+='   \ud83d\udc64 Comisi\u00f3n ('+(x.Porciento_Vendedor||0)+'%): *-'+fmtP(cm)+'*
+';
+    msg+='
+';
+  });
+  msg+='\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
+';
+  msg+='\ud83e\uddfe Ventas: *'+v.length+'*
+';
+  msg+='\ud83d\udce6 Piezas: *'+piezas+'*
+';
+  if(comis>0)msg+='\ud83d\udc64 Comisiones: *'+fmtP(comis)+'*
+';
+  msg+='
+\ud83d\udcb5 *TOTAL: '+fmtP(total)+'*
+';
+  msg+='\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501';
+  waPrompt(msg,'WHATSAPP_CUBA');
+}
+  if(vFiltro==='personalizado'&&vDesde&&vHasta)periodo=vDesde+' al '+vHasta;
+  var msg='';
   msg+='*REPORTE DE VENTAS*\n';
   msg+='Fecha: '+fmtToday()+'\n';
   msg+='Periodo: '+periodo+'\n';
@@ -935,6 +1043,31 @@ function sendReporteEfectivo(){
   v.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0;tC+=parseFloat(x.Comision_Monto)||0});
   r.forEach(function(x){tR+=parseFloat(x.Monto_Recibido_USD)||0});
   var msg='';
+  msg+='\ud83d\udcb0 *ESTADO DE EFECTIVO EN CUBA*
+';
+  msg+='\ud83d\udcc5 '+fmtToday()+'
+';
+  msg+='
+\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
+
+';
+  msg+='\ud83d\udcc8 Total vendido: *'+fmtP(tV)+'*
+';
+  msg+='\ud83d\udc64 Comisi\u00f3n vendedores: *-'+fmtP(tC)+'*
+';
+  msg+='\u2705 Total recuperado: *'+fmtP(tR)+'*
+';
+  msg+='
+\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501
+';
+  msg+='\u23f3 *Saldo pendiente: '+fmtP(tV-tC-tR)+'*
+';
+  msg+='\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501';
+  waPrompt(msg,'WHATSAPP_REMESAS');
+}
+  v.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0;tC+=parseFloat(x.Comision_Monto)||0});
+  r.forEach(function(x){tR+=parseFloat(x.Monto_Recibido_USD)||0});
+  var msg='';
   msg+='*ESTADO DE EFECTIVO EN CUBA*\n';
   msg+='Fecha: '+fmtToday()+'\n';
   msg+='\n';
@@ -950,7 +1083,39 @@ function sendReporteEfectivo(){
 function sendReporteBs(){
   var r=D.remesas||[];
   var msg='';
-  msg+='*RESUMEN EN BOLIVIANOS*\n';
+  msg+='🏦 *RESUMEN EN BOLIVIANOS*
+';
+  msg+='📅 '+fmtToday()+'
+';
+  msg+='
+━━━━━━━━━━━━━━━━━
+
+';
+  var tUSD=0,tBs=0;
+  r.forEach(function(x,i){
+    msg+='🔹 *Remesa '+(i+1)+'*
+';
+    msg+='   📅 '+fmtDate(x.Fecha)+'
+';
+    msg+='   💵 '+fmtP(x.Monto_Recibido_USD)+' × '+x.Tasa_Cambio_Bs+' Bs/$
+';
+    msg+='   🏦 = *'+fmtBs(x.Monto_Bolivianos)+'*
+';
+    if(x.Recibido_Por)msg+='   👤 '+x.Recibido_Por+'
+';
+    msg+='
+';
+    tUSD+=parseFloat(x.Monto_Recibido_USD)||0;tBs+=parseFloat(x.Monto_Bolivianos)||0;
+  });
+  msg+='━━━━━━━━━━━━━━━━━
+';
+  msg+='💵 Total USD: *'+fmtP(tUSD)+'*
+';
+  msg+='🏦 Total Bs: *'+fmtBs(tBs)+'*
+';
+  msg+='━━━━━━━━━━━━━━━━━';
+  waPrompt(msg,'WHATSAPP_REMESAS');
+}\n';
   msg+='Fecha: '+fmtToday()+'\n';
   msg+='\n*=== REMESAS ===*\n\n';
   var tUSD=0,tBs=0;
