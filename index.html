@@ -256,7 +256,7 @@ function rHome(){
     invVenta+=stk*precio;invCosto+=stk*costo;
     stkTienda+=stk;stkEncargo+=parseInt(p.Stock_Encargos)||0;
   });
-  var proxVenta=0,proxCosto=0;
+  var proxVenta=0,proxCosto=0,proxUnidades=0;
   (D.lotes||[]).forEach(function(l){
     if(l.Estado==='En Compra'||l.Estado==='En Transito'){
       (D.detalleLote||[]).forEach(function(d){
@@ -264,6 +264,7 @@ function rHome(){
           var cant=parseInt(d.Cantidad_Enviada)||0;
           proxVenta+=cant*(parseFloat(d.Precio_Venta_Establecido)||0);
           proxCosto+=cant*(parseFloat(d.Costo_Real_Unitario)||parseFloat(d.Costo_Unitario_Compra)||0);
+          proxUnidades+=cant;
         }
       });
     }
@@ -282,7 +283,7 @@ function rHome(){
   h+='<div class="home-card hc-g"><div class="hc-head"><div class="hc-ico">'+svgNumV+'</div><div class="hc-label">N. Ventas mes</div></div><div class="hc-value">'+nVMes+'</div></div>';
   h+='<div class="home-card hc-b"><div class="hc-head"><div class="hc-ico">'+svgInv+'</div><div class="hc-label">Inventario</div></div><div class="hc-value">'+fmtP(invVenta)+'</div><div class="hc-sub">Costo: '+fmtP(invCosto)+'</div></div>';
   h+='<div class="home-card hc-t"><div class="hc-head"><div class="hc-ico">'+svgProx+'</div><div class="hc-label">Proximo ingreso</div></div><div class="hc-value">'+fmtP(proxVenta)+'</div><div class="hc-sub">Costo: '+fmtP(proxCosto)+'</div></div>';
-  h+='<div class="home-card hc-o hc-full"><div class="hc-head"><div class="hc-ico">'+svgUni+'</div><div class="hc-label">Unidades</div></div><div class="hc-value">'+stkTienda+' en tienda / '+stkEncargo+' encargos</div><div class="hc-sub">Total: '+(stkTienda+stkEncargo)+' unidades</div></div>';
+  h+='<div class="home-card hc-o hc-full"><div class="hc-head"><div class="hc-ico">'+svgUni+'</div><div class="hc-label">Unidades</div></div><div class="hc-value">'+stkTienda+' en tienda / '+proxUnidades+' en camino</div><div class="hc-sub">Total: '+(stkTienda+proxUnidades)+' unidades</div></div>';
   h+='</div>';
   h+='<div class="qa-g">';
   h+='<button class="qa qa1" onclick="go(\'vPedidos\')"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Pedido</button>';
