@@ -37,18 +37,26 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .nav-b button.on{color:#FF6B00}
 .nav-b button.on::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:#FF6B00;border-radius:0 0 2px 2px}
 .view{display:none;padding:16px 16px 90px}.view.on{display:block}
-.kpi-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.kpi{background:#fff;border-radius:14px;padding:14px;position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
-.kpi.o::after{background:#FF6B00}.kpi.g::after{background:#16A34A}.kpi.r::after{background:#DC2626}.kpi.b::after{background:#3B82F6}.kpi.p::after{background:#8B5CF6}.kpi.t::after{background:#0EA5E9}
-.kpi .ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.95rem;margin-bottom:6px;font-weight:900}
-.kpi.o .ic{background:#FFF7ED;color:#EA580C}.kpi.g .ic{background:#F0FDF4;color:#16A34A}.kpi.r .ic{background:#FEF2F2;color:#DC2626}.kpi.b .ic{background:#EFF6FF;color:#2563EB}.kpi.p .ic{background:#F5F3FF;color:#7C3AED}.kpi.t .ic{background:#F0F9FF;color:#0284C7}
-.kpi .val{font-size:1.25rem;font-weight:800;color:#0F294A;line-height:1.2}
-.kpi .sub-val{font-size:.7rem;color:#94A3B8;font-weight:600;margin-top:2px}
-.kpi .lbl{font-size:.62rem;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-top:2px}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .card-h h2{font-size:.82rem;font-weight:800;color:#0F294A;text-transform:uppercase;letter-spacing:1px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.home-card{background:#fff;border-radius:16px;padding:18px 16px;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.home-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.hc-r::before{background:#DC2626}.hc-o::before{background:#FF6B00}.hc-g::before{background:#16A34A}.hc-b::before{background:#2563EB}.hc-p::before{background:#7C3AED}.hc-t::before{background:#0EA5E9}
+.hc-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.hc-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hc-ico svg{width:20px;height:20px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hc-r .hc-ico{background:#FEF2F2}.hc-r .hc-ico svg{stroke:#DC2626}
+.hc-o .hc-ico{background:#FFF7ED}.hc-o .hc-ico svg{stroke:#EA580C}
+.hc-g .hc-ico{background:#F0FDF4}.hc-g .hc-ico svg{stroke:#16A34A}
+.hc-b .hc-ico{background:#EFF6FF}.hc-b .hc-ico svg{stroke:#2563EB}
+.hc-p .hc-ico{background:#F5F3FF}.hc-p .hc-ico svg{stroke:#7C3AED}
+.hc-t .hc-ico{background:#F0F9FF}.hc-t .hc-ico svg{stroke:#0284C7}
+.hc-label{font-size:.82rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.3px;line-height:1.2}
+.hc-value{font-size:1.85rem;font-weight:800;color:#0F294A;line-height:1.1;margin-bottom:4px}
+.hc-sub{font-size:.82rem;color:#64748B;font-weight:600;line-height:1.3}
+.hc-full{grid-column:1/-1}
 .qa-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .qa{padding:14px 10px;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .15s}
 .qa:active{transform:scale(.96)}
@@ -119,7 +127,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .sec-divider .sd-text{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
 .sd-text.tienda{color:#16A34A}.sd-text.encargo{color:#EA580C}
 .calc-box{background:#FFF7ED;border:1.5px solid #FFEDD5;border-radius:12px;padding:14px;font-size:.85rem;line-height:1.8}
-@media(min-width:768px){.kpi-g{grid-template-columns:repeat(3,1fr)}.view{max-width:900px;margin:0 auto}.qa-g{grid-template-columns:repeat(4,1fr)}}
+.kpi-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:14px;padding:14px;position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.o::after{background:#FF6B00}.kpi.g::after{background:#16A34A}.kpi.r::after{background:#DC2626}.kpi.b::after{background:#3B82F6}
+.kpi .val{font-size:1.25rem;font-weight:800;color:#0F294A;line-height:1.2}
+.kpi .lbl{font-size:.62rem;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-top:2px}
+@media(min-width:768px){.home-grid{grid-template-columns:repeat(3,1fr)}.view{max-width:900px;margin:0 auto}.qa-g{grid-template-columns:repeat(4,1fr)}.kpi-g{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -160,20 +174,17 @@ var GAS_URL='https://script.google.com/macros/s/AKfycbxo_zbEPzAxwlSddr97H76zN-QB
 var D={};
 var vFiltro='mes_actual';
 var vDesde='',vHasta='';
-
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function fmtP(v){return '$'+(parseFloat(v)||0).toFixed(2)}
 function fmtBs(v){return(parseFloat(v)||0).toFixed(2)+' Bs'}
 function fmtDate(s){if(!s)return'';s=String(s);if(s.indexOf('T')>=0)s=s.split('T')[0];var p=s.split('-');if(p.length===3)return p[2]+'/'+p[1]+'/'+p[0];return s}
 function fmtToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function toast(m,ok){var t=document.createElement('div');t.className='toast '+(ok?'ok':'er');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3000)}
-
 function api(action,data){
   return fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:action,data:data||{},id:data&&data.ID?(data.ID):'',idLote:data&&data.ID_Lote?data.ID_Lote:'',idProd:data&&data.ID_Producto?data.ID_Producto:'',idPedido:data&&data.ID_Pedido?data.ID_Pedido:''})})
   .then(function(r){return r.json()}).catch(function(e){return{ok:false,msg:e.message}});
 }
 function apiGet(){return fetch(GAS_URL+'?action=getDatos').then(function(r){return r.json()}).catch(function(){return{ok:false}})}
-
 function doLogin(){
   var pin=document.getElementById('loginPin').value;
   if(!pin){toast('Ingresa tu PIN',false);return}
@@ -183,7 +194,6 @@ function doLogin(){
   });
 }
 function doLogout(){document.getElementById('app').classList.add('hidden');document.getElementById('loginS').classList.remove('hidden');document.getElementById('loginPin').value=''}
-
 function buildNav(){
   var tabs=[
     {id:'vHome',label:'Inicio',icon:'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z'},
@@ -198,7 +208,6 @@ function buildNav(){
   document.getElementById('navB').innerHTML=h;
   go('vHome');
 }
-
 function go(id){
   document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
   document.getElementById(id).classList.add('on');
@@ -211,16 +220,13 @@ function go(id){
   else if(id==='vLotes')rLotes();
   else if(id==='vFin')rFin();
 }
-
 function loadAll(){
   apiGet().then(function(r){
     if(r.ok){D=r;buildNav();toast('Datos cargados',true)}
     else toast('Error cargando datos',false);
   });
 }
-
 function cfgVal(k){var c=D.config||[];for(var i=0;i<c.length;i++){if(c[i].Clave===k)return String(c[i].Valor)}return''}
-
 function getCostoProd(idProd){
   var costo=0;
   var det=D.detalleLote||[];
@@ -235,27 +241,21 @@ function rHome(){
   var hoy=new Date();hoy.setHours(0,0,0,0);
   var firstMonth=new Date(hoy.getFullYear(),hoy.getMonth(),1);
   var fms=firstMonth.toISOString().split('T')[0],hs=hoy.toISOString().split('T')[0];
-
   var tVTotal=0,tComisTotal=0,tRem=0;
   v.forEach(function(x){tVTotal+=parseFloat(x.Total_Venta)||0;tComisTotal+=parseFloat(x.Comision_Monto)||0});
   r.forEach(function(x){tRem+=parseFloat(x.Monto_Recibido_USD)||0});
   var caja=tVTotal-tComisTotal-tRem;
-
   var tVMes=0,tComisMes=0,nVMes=0;
   v.forEach(function(x){var d=String(x.Fecha).split('T')[0];if(d>=fms&&d<=hs){tVMes+=parseFloat(x.Total_Venta)||0;tComisMes+=parseFloat(x.Comision_Monto)||0;nVMes++}});
-
   var prods=D.productos||[];
   var invVenta=0,invCosto=0,stkTienda=0,stkEncargo=0;
   prods.forEach(function(p){
     var stk=parseInt(p.Stock_Disponible)||0;
     var precio=parseFloat(p.Precio_Venta)||0;
     var costo=getCostoProd(p.ID_Producto);
-    invVenta+=stk*precio;
-    invCosto+=stk*costo;
-    stkTienda+=stk;
-    stkEncargo+=parseInt(p.Stock_Encargos)||0;
+    invVenta+=stk*precio;invCosto+=stk*costo;
+    stkTienda+=stk;stkEncargo+=parseInt(p.Stock_Encargos)||0;
   });
-
   var proxVenta=0,proxCosto=0;
   (D.lotes||[]).forEach(function(l){
     if(l.Estado==='En Compra'||l.Estado==='En Transito'){
@@ -268,29 +268,28 @@ function rHome(){
       });
     }
   });
-
-  var stkTotal=stkTienda+stkEncargo;
-
-  var h='<div class="kpi-g">';
-  h+='<div class="kpi r"><div class="ic">C</div><div class="val">'+fmtP(caja)+'</div><div class="lbl">Caja</div></div>';
-  h+='<div class="kpi o"><div class="ic">V</div><div class="val">'+fmtP(tVMes)+'</div><div class="lbl">Ventas del mes</div></div>';
-  h+='<div class="kpi p"><div class="ic">%</div><div class="val">'+fmtP(tComisMes)+'</div><div class="lbl">Comisiones mes</div></div>';
-  h+='<div class="kpi g"><div class="ic">#</div><div class="val">'+nVMes+'</div><div class="lbl">N. Ventas mes</div></div>';
-  h+='<div class="kpi b"><div class="ic">I</div><div class="val">'+fmtP(invVenta)+'</div><div class="sub-val">Costo: '+fmtP(invCosto)+'</div><div class="lbl">Inventario</div></div>';
-  h+='<div class="kpi t"><div class="ic">P</div><div class="val">'+fmtP(proxVenta)+'</div><div class="sub-val">Costo: '+fmtP(proxCosto)+'</div><div class="lbl">Proximo ingreso</div></div>';
+  var svgCaja='<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="12" cy="15" r="2"/></svg>';
+  var svgVenta='<svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>';
+  var svgComis='<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  var svgNumV='<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+  var svgInv='<svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 002 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0022 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>';
+  var svgProx='<svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
+  var svgUni='<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>';
+  var h='<div class="home-grid">';
+  h+='<div class="home-card hc-r"><div class="hc-head"><div class="hc-ico">'+svgCaja+'</div><div class="hc-label">Caja</div></div><div class="hc-value">'+fmtP(caja)+'</div></div>';
+  h+='<div class="home-card hc-o"><div class="hc-head"><div class="hc-ico">'+svgVenta+'</div><div class="hc-label">Ventas del mes</div></div><div class="hc-value">'+fmtP(tVMes)+'</div></div>';
+  h+='<div class="home-card hc-p"><div class="hc-head"><div class="hc-ico">'+svgComis+'</div><div class="hc-label">Comisiones</div></div><div class="hc-value">'+fmtP(tComisMes)+'</div></div>';
+  h+='<div class="home-card hc-g"><div class="hc-head"><div class="hc-ico">'+svgNumV+'</div><div class="hc-label">N. Ventas mes</div></div><div class="hc-value">'+nVMes+'</div></div>';
+  h+='<div class="home-card hc-b"><div class="hc-head"><div class="hc-ico">'+svgInv+'</div><div class="hc-label">Inventario</div></div><div class="hc-value">'+fmtP(invVenta)+'</div><div class="hc-sub">Costo: '+fmtP(invCosto)+'</div></div>';
+  h+='<div class="home-card hc-t"><div class="hc-head"><div class="hc-ico">'+svgProx+'</div><div class="hc-label">Proximo ingreso</div></div><div class="hc-value">'+fmtP(proxVenta)+'</div><div class="hc-sub">Costo: '+fmtP(proxCosto)+'</div></div>';
+  h+='<div class="home-card hc-o hc-full"><div class="hc-head"><div class="hc-ico">'+svgUni+'</div><div class="hc-label">Unidades</div></div><div class="hc-value">'+stkTienda+' en tienda / '+stkEncargo+' encargos</div><div class="hc-sub">Total: '+(stkTienda+stkEncargo)+' unidades</div></div>';
   h+='</div>';
-
-  h+='<div class="kpi-g" style="grid-template-columns:1fr">';
-  h+='<div class="kpi o"><div class="ic">U</div><div class="val">'+stkTienda+' en tienda / '+stkEncargo+' encargos</div><div class="sub-val">Total: '+stkTotal+' unidades</div><div class="lbl">Unidades</div></div>';
-  h+='</div>';
-
   h+='<div class="qa-g">';
-  h+='<button class="qa qa1" onclick="go(\'vPedidos\')">Pedido</button>';
-  h+='<button class="qa qa2" onclick="openRemesaForm()">Remesa</button>';
-  h+='<button class="qa qa3" onclick="go(\'vLotes\')">Lotes</button>';
-  h+='<button class="qa qa4" onclick="go(\'vVentas\')">Ventas</button>';
+  h+='<button class="qa qa1" onclick="go(\'vPedidos\')"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Pedido</button>';
+  h+='<button class="qa qa2" onclick="openRemesaForm()"><svg viewBox="0 0 24 24"><path d="M12 8v13m0-13V6a2 2 0 112 2h-2zm-7 4h14M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>Remesa</button>';
+  h+='<button class="qa qa3" onclick="go(\'vLotes\')"><svg viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Lotes</button>';
+  h+='<button class="qa qa4" onclick="go(\'vVentas\')"><svg viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8 4c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8 8 3.58 8 8z"/></svg>Ventas</button>';
   h+='</div>';
-
   var p=D.pedidos||[];
   h+='<div class="card"><div class="card-h"><h2>Ultimos Pedidos</h2><span class="badge b-info">'+p.length+'</span></div>';
   var ult=p.slice(-5).reverse();
@@ -300,7 +299,6 @@ function rHome(){
     h+='<div class="item"><div class="info"><div class="nm">'+esc(x.Cliente)+'</div><div class="dt">'+fmtDate(x.Fecha)+' - '+fmtP(x.Total)+'</div></div><span class="badge '+badge+'">'+esc(x.Estado)+'</span></div>';
   });
   h+='</div>';
-
   h+='<div class="card"><div class="card-h"><h2>Ultimas Ventas</h2><span class="badge b-ok">'+v.length+'</span></div>';
   var uv=v.slice(-5).reverse();
   if(!uv.length)h+='<div class="empty">No hay ventas</div>';
@@ -530,10 +528,10 @@ function rVentas(){
   var tV=0,tCant=0,tComis=0;
   ventas.forEach(function(x){tV+=parseFloat(x.Total_Venta)||0;tCant+=parseInt(x.Cantidad)||0;tComis+=parseFloat(x.Comision_Monto)||0});
   h+='<div class="kpi-g">';
-  h+='<div class="kpi o"><div class="ic">$</div><div class="val">'+fmtP(tV)+'</div><div class="lbl">Total</div></div>';
-  h+='<div class="kpi b"><div class="ic">#</div><div class="val">'+ventas.length+'</div><div class="lbl">N. Ventas</div></div>';
-  h+='<div class="kpi g"><div class="ic">+</div><div class="val">'+tCant+'</div><div class="lbl">Unidades</div></div>';
-  h+='<div class="kpi r"><div class="ic">%</div><div class="val">'+fmtP(tComis)+'</div><div class="lbl">Comisiones</div></div>';
+  h+='<div class="kpi o"><div class="val">'+fmtP(tV)+'</div><div class="lbl">Total</div></div>';
+  h+='<div class="kpi b"><div class="val">'+ventas.length+'</div><div class="lbl">N. Ventas</div></div>';
+  h+='<div class="kpi g"><div class="val">'+tCant+'</div><div class="lbl">Unidades</div></div>';
+  h+='<div class="kpi r"><div class="val">'+fmtP(tComis)+'</div><div class="lbl">Comisiones</div></div>';
   h+='</div>';
   h+='<div class="fr" style="justify-content:flex-end"><button class="wa-btn" onclick="sendReporteVentas()">Enviar Reporte</button></div>';
   h+='<div style="margin-top:8px">';
@@ -815,10 +813,10 @@ function rFin(){
   var caja=tV-tComis-tRem;
   var h='<div class="card"><div class="card-h"><h2>Efectivo</h2></div>';
   h+='<div class="kpi-g">';
-  h+='<div class="kpi o"><div class="ic">$</div><div class="val">'+fmtP(tV)+'</div><div class="lbl">Vendido</div></div>';
-  h+='<div class="kpi r"><div class="ic">%</div><div class="val">'+fmtP(tComis)+'</div><div class="lbl">Comisiones</div></div>';
-  h+='<div class="kpi g"><div class="ic">+</div><div class="val">'+fmtP(tRem)+'</div><div class="lbl">Recuperado</div></div>';
-  h+='<div class="kpi b"><div class="ic">=</div><div class="val">'+fmtP(caja)+'</div><div class="lbl">Caja</div></div>';
+  h+='<div class="kpi o"><div class="val">'+fmtP(tV)+'</div><div class="lbl">Vendido</div></div>';
+  h+='<div class="kpi r"><div class="val">'+fmtP(tComis)+'</div><div class="lbl">Comisiones</div></div>';
+  h+='<div class="kpi g"><div class="val">'+fmtP(tRem)+'</div><div class="lbl">Recuperado</div></div>';
+  h+='<div class="kpi b"><div class="val">'+fmtP(caja)+'</div><div class="lbl">Caja</div></div>';
   h+='</div>';
   h+='<div style="text-align:center;font-size:.82rem;color:#4B5563;padding:8px">Bolivianos: <b>'+fmtBs(tBs)+'</b></div>';
   h+='<button class="btn btn-p" onclick="openRemesaForm()">+ Registrar Remesa</button></div>';
